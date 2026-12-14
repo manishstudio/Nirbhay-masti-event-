@@ -55,29 +55,36 @@ interface EnquirySubmissionPayload {
   [key: string]: string | undefined;
 }
 
-const DEFAULT_FORMSPREE_ENDPOINT = 'https://formspree.io/f/xqpbkrez';
+function parseFormspreeFormId(rawEndpoint: unknown): string | null {
+  if (typeof rawEndpoint !== 'string') return null;
 
-function extractFormspreeFormId(rawEndpoint: unknown): string {
-  const value =
-    typeof rawEndpoint === 'string' && rawEndpoint.trim()
-      ? rawEndpoint.trim()
-      : DEFAULT_FORMSPREE_ENDPOINT;
+  const trimmed = rawEndpoint.trim();
+  if (!trimmed) return null;
 
-  // Support either full URL (https://formspree.io/f/xqpbkrez) or bare form ID (xqpbkrez)
-  try {
-    const parsed = new URL(value);
-    const segments = parsed.pathname.split('/').filter(Boolean);
-    const id = segments[segments.length - 1];
-    if (id && /^[a-zA-Z0-9_-]+$/.test(id)) {
-      return id;
-    }
-  } catch {
-    if (/^[a-zA-Z0-9_-]+$/.test(value)) {
-      return value;
-    }
+  const lower = trimmed.toLowerCase();
+  if (
+    lower.includes('your_form_id') ||
+    lower.includes('your_formspree') ||
+    lower.includes('my_formspree') ||
+    lower.includes('placeholder')
+  ) {
+    return null;
   }
 
-  return 'xqpbkrez';
+  try {
+    const parsed = new URL(trimmed);
+    const isFormspreeHost =
+      parsed.hostname === 'formspree.io' ||
+      parsed.hostname.endsWith('.formspree.io');
+    if (parsed.protocol !== 'https:' || !isFormspreeHost) {
+      return null;
+    }
+
+    const match = parsed.pathname.match(/^\/f\/([a-zA-Z0-9_-]+)\/?$/);
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
 }
 
 function sanitizeInput(value: string, maxLength: number, allowNewlines = false): string {
@@ -87,16 +94,67 @@ function sanitizeInput(value: string, maxLength: number, allowNewlines = false):
   return cleaned.trim().slice(0, maxLength);
 }
 
-export function ContactSection({
+interface EnquiryFormShellProps extends ContactSectionProps {
+  isConfigured: boolean;
+  isSubmitting: boolean;
+  succeeded: boolean;
+  providerErrors: ReturnType<typeof useForm<EnquirySubmissionPayload>>[0]['errors'];
+  onSubmitPayload?: (payload: EnquirySubmissionPayload) => Promise<void>;
+  onResetProvider?: () => void;
+}
+
+function ConnectedEnquiryForm({
+  formspreeId,
+  ...props
+}: ContactSectionProps & { formspreeId: string }) {
+  const [formspreeState, submitToFormspree, resetFormspree] =
+    useForm<EnquirySubmissionPayload>(formspreeId);
+
+  return (
+    <EnquiryFormShell
+      {...props}
+      isConfigured
+      isSubmitting={formspreeState.submitting}
+      succeeded={formspreeState.succeeded}
+      providerErrors={formspreeState.errors}
+      onSubmitPayload={submitToFormspree}
+      onResetProvider={resetFormspree}
+    />
+  );
+}
+
+export function ContactSection(props: ContactSectionProps) {
+  const formspreeId = parseFormspreeFormId(
+    import.meta.env.VITE_FORMSPREE_ENDPOINT
+  );
+
+  if (formspreeId) {
+    return <ConnectedEnquiryForm {...props} formspreeId={formspreeId} />;
+  }
+
+  return (
+    <EnquiryFormShell
+      {...props}
+      isConfigured={false}
+      isSubmitting={false}
+      succeeded={false}
+      providerErrors={null}
+    />
+  );
+}
+
+function EnquiryFormShell({
   selectedEventType,
   selectedService = '',
   selectedMascot = '',
   onClearExternalSelections,
-}: ContactSectionProps) {
-  const formspreeId = extractFormspreeFormId(import.meta.env.VITE_FORMSPREE_ENDPOINT);
-  const [formspreeState, submitToFormspree, resetFormspree] =
-    useForm<EnquirySubmissionPayload>(formspreeId);
-
+  isConfigured,
+  isSubmitting,
+  succeeded,
+  providerErrors,
+  onSubmitPayload,
+  onResetProvider,
+}: EnquiryFormShellProps) {
   const [formState, setFormState] = useState<FormState>({
     name: '',
     phone: '',
@@ -118,9 +176,8 @@ export function ContactSection({
   const phoneInputRef = useRef<HTMLInputElement | null>(null);
   const eventTypeSelectRef = useRef<HTMLSelectElement | null>(null);
 
-  // Reset form fields ONLY after Formspree confirms successful submission
   useEffect(() => {
-    if (!formspreeState.succeeded) return;
+    if (!succeeded) return;
 
     setFormState({
       name: '',
@@ -136,35 +193,35 @@ export function ContactSection({
     setErrors({});
     setClientError('');
     onClearExternalSelections?.();
-  }, [formspreeState.succeeded, onClearExternalSelections]);
+  }, [succeeded, onClearExternalSelections]);
 
   useEffect(() => {
     if (selectedEventType) {
       setFormState((prev) => ({ ...prev, eventType: selectedEventType }));
       setErrors((prev) => ({ ...prev, eventType: undefined }));
-      if (formspreeState.succeeded) {
-        resetFormspree();
+      if (succeeded) {
+        onResetProvider?.();
       }
     }
-  }, [selectedEventType, formspreeState.succeeded, resetFormspree]);
+  }, [selectedEventType, succeeded, onResetProvider]);
 
   useEffect(() => {
     if (selectedService) {
       setActiveServiceContext(selectedService);
-      if (formspreeState.succeeded) {
-        resetFormspree();
+      if (succeeded) {
+        onResetProvider?.();
       }
     }
-  }, [selectedService, formspreeState.succeeded, resetFormspree]);
+  }, [selectedService, succeeded, onResetProvider]);
 
   useEffect(() => {
     if (selectedMascot) {
       setFormState((prev) => ({ ...prev, selectedMascot }));
-      if (formspreeState.succeeded) {
-        resetFormspree();
+      if (succeeded) {
+        onResetProvider?.();
       }
     }
-  }, [selectedMascot, formspreeState.succeeded, resetFormspree]);
+  }, [selectedMascot, succeeded, onResetProvider]);
 
   const handleChange = (
     event: React.ChangeEvent<
@@ -179,8 +236,8 @@ export function ContactSection({
     if (clientError) {
       setClientError('');
     }
-    if (formspreeState.succeeded) {
-      resetFormspree();
+    if (succeeded) {
+      onResetProvider?.();
     }
   };
 
@@ -219,7 +276,8 @@ export function ContactSection({
   };
 
   const submitEnquiry = async () => {
-    if (isSubmittingRef.current || formspreeState.submitting) return;
+    if (!isConfigured || !onSubmitPayload) return;
+    if (isSubmittingRef.current || isSubmitting) return;
 
     const nextErrors = validateForm();
     if (Object.keys(nextErrors).length > 0) {
@@ -232,7 +290,6 @@ export function ContactSection({
     setErrors({});
     setClientError('');
 
-    // Honeypot check: block automated bot submissions
     if (formState._gotcha.trim().length > 0) {
       setClientError(
         'Submission blocked by spam protection. Please refresh and try again.'
@@ -270,7 +327,7 @@ export function ContactSection({
 
     isSubmittingRef.current = true;
     try {
-      await submitToFormspree(payload);
+      await onSubmitPayload(payload);
     } catch {
       setClientError(
         'Unable to reach the email service right now. Please check your connection and try again.'
@@ -291,95 +348,97 @@ export function ContactSection({
     onClearExternalSelections?.();
   };
 
-  const isSubmitting = formspreeState.submitting;
-  const hasProviderError = Boolean(formspreeState.errors);
+  const hasProviderError = Boolean(providerErrors);
   const hasSubmissionError = Boolean(clientError) || hasProviderError;
   const hasSelectionContext = Boolean(
     activeServiceContext || formState.selectedMascot
   );
 
+  const inputBaseClass =
+    'mt-1.5 block min-h-11 w-full rounded-xl border border-[#240B4F]/18 bg-white px-4 py-2.5 text-sm text-[#1C0D38] placeholder:text-[#8E7FA6] transition-colors focus:border-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 disabled:cursor-not-allowed disabled:opacity-60 midnight:border-white/14 midnight:bg-[#0B0D14] midnight:text-white midnight:placeholder:text-[#64748B] midnight:focus:border-[#22D3EE] midnight:focus:ring-[#22D3EE]/20';
+
   return (
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="bg-white py-20 sm:py-24"
+      className="bg-white py-16 sm:py-20 midnight:bg-[#05060A]"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Left Column: Location, Business Email & Contact Placeholders */}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Location & Contact Info */}
           <div className="lg:col-span-5">
-            <p className="text-sm font-semibold text-[#EA580C]">
-              Contact &amp; Event Enquiry
+            <p className="text-sm font-semibold text-[#EA580C] midnight:text-[#22D3EE]">
+              Contact &amp; Enquiry
             </p>
             <h2
               id="contact-heading"
-              className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#2E1065] [text-wrap:balance] sm:text-4xl"
+              className="mt-1.5 font-display text-3xl font-extrabold tracking-tight text-[#1C0D38] [text-wrap:balance] sm:text-4xl midnight:text-white"
             >
-              Plan your upcoming celebration.
+              Plan your celebration.
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#4A3A63]">
-              Share your celebration details below to send an event enquiry for mascot dance performances and character appearances.
+            <p className="mt-3 text-base leading-relaxed text-[#52436E] midnight:text-[#A8B3C7]">
+              Share your event details and we will reply with availability.
             </p>
 
-            <div className="mt-8 space-y-5 border-t border-[#2E1065]/10 pt-7">
-              <div className="flex items-start gap-3.5">
+            <div className="mt-7 space-y-4 border-t border-[#240B4F]/10 pt-6 midnight:border-white/10">
+              <div className="flex items-start gap-3">
                 <MapPin
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#EA580C]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#EA580C] midnight:text-[#22D3EE]"
                   aria-hidden="true"
                 />
                 <div>
-                  <h3 className="text-sm font-semibold text-[#2E1065]">
+                  <h3 className="text-sm font-semibold text-[#1C0D38] midnight:text-white">
                     Location
                   </h3>
-                  <p className="mt-0.5 text-sm text-[#4A3A63]">
+                  <p className="mt-0.5 text-sm text-[#52436E] midnight:text-[#A8B3C7]">
                     {CONTACT_PLACEHOLDERS.location}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3.5">
+              <div className="flex items-start gap-3">
                 <Mail
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#EA580C]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#EA580C] midnight:text-[#22D3EE]"
                   aria-hidden="true"
                 />
                 <div>
-                  <h3 className="text-sm font-semibold text-[#2E1065]">
+                  <h3 className="text-sm font-semibold text-[#1C0D38] midnight:text-white">
                     Email
                   </h3>
                   <a
                     href={`mailto:${CONTACT_PLACEHOLDERS.businessEmail}`}
-                    className="mt-0.5 inline-block text-sm font-medium text-[#4C1D95] underline decoration-[#4C1D95]/30 underline-offset-4 transition-colors hover:text-[#EA580C] hover:decoration-[#EA580C]"
+                    className="mt-0.5 inline-block text-sm font-medium text-[#4C1D95] underline decoration-[#4C1D95]/30 underline-offset-4 transition-colors hover:text-[#EA580C] hover:decoration-[#EA580C] midnight:text-[#22D3EE] midnight:decoration-[#22D3EE]/35 midnight:hover:text-[#F97316]"
                   >
                     {CONTACT_PLACEHOLDERS.businessEmail}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3.5">
+              <div className="flex items-start gap-3">
                 <Phone
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#4C1D95]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#4C1D95] midnight:text-[#94A3B8]"
                   aria-hidden="true"
                 />
                 <div>
-                  <h3 className="text-sm font-semibold text-[#2E1065]">
+                  <h3 className="text-sm font-semibold text-[#1C0D38] midnight:text-white">
                     Phone
                   </h3>
-                  <p className="mt-0.5 text-sm text-[#6B5A87]">
+                  <p className="mt-0.5 text-sm text-[#6B5A87] midnight:text-[#94A3B8]">
                     {CONTACT_PLACEHOLDERS.phonePlaceholder}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3.5">
+              <div className="flex items-start gap-3">
                 <MessageSquare
-                  className="mt-0.5 h-5 w-5 shrink-0 text-[#4C1D95]"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-[#4C1D95] midnight:text-[#94A3B8]"
                   aria-hidden="true"
                 />
                 <div>
-                  <h3 className="text-sm font-semibold text-[#2E1065]">
+                  <h3 className="text-sm font-semibold text-[#1C0D38] midnight:text-white">
                     WhatsApp
                   </h3>
-                  <p className="mt-0.5 text-sm text-[#6B5A87]">
+                  <p className="mt-0.5 text-sm text-[#6B5A87] midnight:text-[#94A3B8]">
                     {CONTACT_PLACEHOLDERS.whatsappPlaceholder}
                   </p>
                 </div>
@@ -387,30 +446,29 @@ export function ContactSection({
             </div>
           </div>
 
-          {/* Right Column: Formspree React Enquiry Form */}
+          {/* Right Column: Formspree Enquiry Form */}
           <div className="lg:col-span-7">
-            <div className="rounded-3xl border border-[#2E1065]/12 bg-[#FAF8FF] p-6 sm:p-8">
-              {/* Selected Service / Mascot Context Summary */}
+            <div className="rounded-3xl border border-[#240B4F]/12 bg-white p-6 sm:p-8 midnight:border-white/10 midnight:bg-[#141722]">
               {hasSelectionContext && (
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#2E1065]/10 pb-4 text-xs text-[#4A3A63] sm:text-sm">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#240B4F]/10 pb-4 text-xs text-[#52436E] sm:text-sm midnight:border-white/10 midnight:text-[#A8B3C7]">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     {activeServiceContext && (
                       <span>
-                        <span className="font-semibold text-[#2E1065]">
-                          Selected Service:
+                        <span className="font-semibold text-[#1C0D38] midnight:text-white">
+                          Service:
                         </span>{' '}
                         {activeServiceContext}
                       </span>
                     )}
                     {activeServiceContext && formState.selectedMascot && (
-                      <span aria-hidden="true" className="text-[#2E1065]/35">
+                      <span aria-hidden="true" className="opacity-40">
                         ·
                       </span>
                     )}
                     {formState.selectedMascot && (
                       <span>
-                        <span className="font-semibold text-[#2E1065]">
-                          Selected Mascot:
+                        <span className="font-semibold text-[#1C0D38] midnight:text-white">
+                          Mascot:
                         </span>{' '}
                         {formState.selectedMascot}
                       </span>
@@ -420,15 +478,15 @@ export function ContactSection({
                     type="button"
                     onClick={handleClearSelectionContext}
                     disabled={isSubmitting}
-                    className="text-xs font-semibold text-[#EA580C] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] disabled:opacity-50"
+                    className="text-xs font-semibold text-[#EA580C] underline-offset-4 hover:underline disabled:opacity-50 midnight:text-[#22D3EE]"
                   >
-                    Clear selection
+                    Clear
                   </button>
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                {/* Honeypot spam protection field — hidden from human visitors & assistive tech */}
+              <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                {/* Honeypot spam protection field */}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
@@ -447,11 +505,11 @@ export function ContactSection({
                   />
                 </div>
 
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="enquiry-name"
-                      className="block text-sm font-semibold text-[#2E1065]"
+                      className="block text-sm font-semibold text-[#1C0D38] midnight:text-white"
                     >
                       Full Name <span className="text-[#EA580C]">*</span>
                     </label>
@@ -469,12 +527,12 @@ export function ContactSection({
                       placeholder="Your full name"
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? 'enquiry-name-error' : undefined}
-                      className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#2E1065]/18 bg-white px-4 py-2.5 text-sm text-[#1E1033] placeholder:text-[#8E7FA6] transition-colors focus:border-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 disabled:cursor-not-allowed disabled:opacity-60"
+                      className={inputBaseClass}
                     />
                     {errors.name && (
                       <p
                         id="enquiry-name-error"
-                        className="mt-1.5 text-xs font-medium text-[#C2410C]"
+                        className="mt-1.5 text-xs font-medium text-[#C2410C] midnight:text-[#FB923C]"
                       >
                         {errors.name}
                       </p>
@@ -482,15 +540,15 @@ export function ContactSection({
                     <ValidationError
                       prefix="Name"
                       field="name"
-                      errors={formspreeState.errors}
-                      className="mt-1.5 text-xs font-medium text-[#C2410C]"
+                      errors={providerErrors}
+                      className="mt-1.5 text-xs font-medium text-[#C2410C] midnight:text-[#FB923C]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="enquiry-phone"
-                      className="block text-sm font-semibold text-[#2E1065]"
+                      className="block text-sm font-semibold text-[#1C0D38] midnight:text-white"
                     >
                       Phone Number <span className="text-[#EA580C]">*</span>
                     </label>
@@ -509,12 +567,12 @@ export function ContactSection({
                       placeholder="e.g., 9876543210"
                       aria-invalid={Boolean(errors.phone)}
                       aria-describedby={errors.phone ? 'enquiry-phone-error' : undefined}
-                      className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#2E1065]/18 bg-white px-4 py-2.5 text-sm text-[#1E1033] placeholder:text-[#8E7FA6] transition-colors focus:border-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 disabled:cursor-not-allowed disabled:opacity-60"
+                      className={inputBaseClass}
                     />
                     {errors.phone && (
                       <p
                         id="enquiry-phone-error"
-                        className="mt-1.5 text-xs font-medium text-[#C2410C]"
+                        className="mt-1.5 text-xs font-medium text-[#C2410C] midnight:text-[#FB923C]"
                       >
                         {errors.phone}
                       </p>
@@ -522,17 +580,17 @@ export function ContactSection({
                     <ValidationError
                       prefix="Phone"
                       field="phone"
-                      errors={formspreeState.errors}
-                      className="mt-1.5 text-xs font-medium text-[#C2410C]"
+                      errors={providerErrors}
+                      className="mt-1.5 text-xs font-medium text-[#C2410C] midnight:text-[#FB923C]"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="enquiry-event-type"
-                      className="block text-sm font-semibold text-[#2E1065]"
+                      className="block text-sm font-semibold text-[#1C0D38] midnight:text-white"
                     >
                       Event Type <span className="text-[#EA580C]">*</span>
                     </label>
@@ -548,7 +606,7 @@ export function ContactSection({
                       aria-describedby={
                         errors.eventType ? 'enquiry-event-type-error' : undefined
                       }
-                      className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#2E1065]/18 bg-white px-4 py-2.5 text-sm text-[#1E1033] transition-colors focus:border-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 disabled:cursor-not-allowed disabled:opacity-60"
+                      className={inputBaseClass}
                     >
                       <option value="">Select event type</option>
                       {SERVICES.map((service) => (
@@ -561,7 +619,7 @@ export function ContactSection({
                     {errors.eventType && (
                       <p
                         id="enquiry-event-type-error"
-                        className="mt-1.5 text-xs font-medium text-[#C2410C]"
+                        className="mt-1.5 text-xs font-medium text-[#C2410C] midnight:text-[#FB923C]"
                       >
                         {errors.eventType}
                       </p>
@@ -569,15 +627,15 @@ export function ContactSection({
                     <ValidationError
                       prefix="Event Type"
                       field="eventType"
-                      errors={formspreeState.errors}
-                      className="mt-1.5 text-xs font-medium text-[#C2410C]"
+                      errors={providerErrors}
+                      className="mt-1.5 text-xs font-medium text-[#C2410C] midnight:text-[#FB923C]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="enquiry-date"
-                      className="block text-sm font-semibold text-[#2E1065]"
+                      className="block text-sm font-semibold text-[#1C0D38] midnight:text-white"
                     >
                       Event Date
                     </label>
@@ -588,16 +646,16 @@ export function ContactSection({
                       disabled={isSubmitting}
                       value={formState.eventDate}
                       onChange={handleChange}
-                      className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#2E1065]/18 bg-white px-4 py-2.5 text-sm text-[#1E1033] transition-colors focus:border-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 disabled:cursor-not-allowed disabled:opacity-60"
+                      className={inputBaseClass}
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="enquiry-location"
-                      className="block text-sm font-semibold text-[#2E1065]"
+                      className="block text-sm font-semibold text-[#1C0D38] midnight:text-white"
                     >
                       Event Location
                     </label>
@@ -609,17 +667,17 @@ export function ContactSection({
                       disabled={isSubmitting}
                       value={formState.eventLocation}
                       onChange={handleChange}
-                      placeholder="Venue or area (e.g., Kosi Kalan, Mathura)"
-                      className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#2E1065]/18 bg-white px-4 py-2.5 text-sm text-[#1E1033] placeholder:text-[#8E7FA6] transition-colors focus:border-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 disabled:cursor-not-allowed disabled:opacity-60"
+                      placeholder="Venue or area"
+                      className={inputBaseClass}
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="enquiry-mascot"
-                      className="block text-sm font-semibold text-[#2E1065]"
+                      className="block text-sm font-semibold text-[#1C0D38] midnight:text-white"
                     >
-                      Preferred Mascot (Optional)
+                      Preferred Mascot
                     </label>
                     <select
                       id="enquiry-mascot"
@@ -627,7 +685,7 @@ export function ContactSection({
                       disabled={isSubmitting}
                       value={formState.selectedMascot}
                       onChange={handleChange}
-                      className="mt-1.5 block min-h-11 w-full rounded-xl border border-[#2E1065]/18 bg-white px-4 py-2.5 text-sm text-[#1E1033] transition-colors focus:border-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 disabled:cursor-not-allowed disabled:opacity-60"
+                      className={inputBaseClass}
                     >
                       <option value="">Any / Decide later</option>
                       {MASCOT_GALLERY_SLOTS.map((mascot) => (
@@ -642,36 +700,70 @@ export function ContactSection({
                 <div>
                   <label
                     htmlFor="enquiry-message"
-                    className="block text-sm font-semibold text-[#2E1065]"
+                    className="block text-sm font-semibold text-[#1C0D38] midnight:text-white"
                   >
                     Message
                   </label>
                   <textarea
                     id="enquiry-message"
                     name="message"
-                    rows={4}
+                    rows={3}
                     maxLength={2000}
                     disabled={isSubmitting}
                     value={formState.message}
                     onChange={handleChange}
-                    placeholder="Tell us about your event timing, preferred mascot characters, or any special requests."
-                    className="mt-1.5 block w-full rounded-xl border border-[#2E1065]/18 bg-white px-4 py-3 text-sm text-[#1E1033] placeholder:text-[#8E7FA6] transition-colors focus:border-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 disabled:cursor-not-allowed disabled:opacity-60"
+                    placeholder="Event timing or special requests"
+                    className="mt-1.5 block w-full rounded-xl border border-[#240B4F]/18 bg-white px-4 py-3 text-sm text-[#1C0D38] placeholder:text-[#8E7FA6] transition-colors focus:border-[#EA580C] focus:outline-none focus:ring-2 focus:ring-[#EA580C]/20 disabled:cursor-not-allowed disabled:opacity-60 midnight:border-white/14 midnight:bg-[#0B0D14] midnight:text-white midnight:placeholder:text-[#64748B] midnight:focus:border-[#22D3EE] midnight:focus:ring-[#22D3EE]/20"
                   />
                   <ValidationError
                     prefix="Message"
                     field="message"
-                    errors={formspreeState.errors}
-                    className="mt-1.5 text-xs font-medium text-[#C2410C]"
+                    errors={providerErrors}
+                    className="mt-1.5 text-xs font-medium text-[#C2410C] midnight:text-[#FB923C]"
                   />
                 </div>
 
-                {/* Mobile-Friendly Submit & Retry Actions */}
+                {/* Configuration Error When VITE_FORMSPREE_ENDPOINT Is Missing or Invalid */}
+                {!isConfigured && (
+                  <div
+                    role="alert"
+                    aria-live="assertive"
+                    className="flex items-start gap-3 rounded-2xl border border-[#B91C1C]/25 bg-[#FEF2F2] p-4 text-sm text-[#7F1D1D] midnight:border-[#EF4444]/35 midnight:bg-[#2A1014] midnight:text-[#FECACA]"
+                  >
+                    <AlertCircle
+                      className="mt-0.5 h-5 w-5 shrink-0 text-[#B91C1C] midnight:text-[#F87171]"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <p className="font-semibold">
+                        Enquiry form is not configured
+                      </p>
+                      <p className="mt-1 leading-relaxed opacity-90">
+                        Online submission is disabled because{' '}
+                        <code className="rounded bg-black/10 px-1.5 py-0.5 text-xs font-semibold">
+                          VITE_FORMSPREE_ENDPOINT
+                        </code>{' '}
+                        is missing or invalid. Please email{' '}
+                        <a
+                          href={`mailto:${CONTACT_PLACEHOLDERS.businessEmail}`}
+                          className="font-semibold underline underline-offset-2"
+                        >
+                          {CONTACT_PLACEHOLDERS.businessEmail}
+                        </a>
+                        .
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Submit & Retry Actions */}
                 <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
                   <button
                     type="submit"
-                    disabled={isSubmitting}
+                    disabled={!isConfigured || isSubmitting}
+                    aria-disabled={!isConfigured || isSubmitting}
                     aria-busy={isSubmitting}
-                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#EA580C] px-7 py-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#C2410C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E1065] disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#EA580C] px-7 py-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#C2410C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#240B4F] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto midnight:focus-visible:outline-[#22D3EE]"
                   >
                     {isSubmitting && (
                       <Loader2
@@ -682,11 +774,11 @@ export function ContactSection({
                     <span>{isSubmitting ? 'Sending...' : 'Send Enquiry'}</span>
                   </button>
 
-                  {hasSubmissionError && !isSubmitting && (
+                  {isConfigured && hasSubmissionError && !isSubmitting && (
                     <button
                       type="button"
                       onClick={() => void submitEnquiry()}
-                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#2E1065]/25 bg-white px-5 py-3 text-sm font-semibold text-[#2E1065] transition-colors duration-150 hover:bg-[#F3EEFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] sm:w-auto"
+                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#240B4F]/25 bg-white px-5 py-3 text-sm font-semibold text-[#1C0D38] transition-colors duration-150 hover:bg-[#F3EEFF] sm:w-auto midnight:border-white/20 midnight:bg-[#0B0D14] midnight:text-white midnight:hover:border-[#22D3EE]"
                     >
                       <RotateCcw className="h-4 w-4" aria-hidden="true" />
                       <span>Retry</span>
@@ -695,53 +787,49 @@ export function ContactSection({
                 </div>
 
                 {/* Confirmed Success Banner */}
-                {formspreeState.succeeded && (
+                {succeeded && (
                   <div
                     role="status"
                     aria-live="polite"
-                    className="flex items-start gap-3 rounded-2xl border border-[#15803D]/25 bg-[#F0FDF4] p-4 text-sm text-[#14532D]"
+                    className="flex items-start gap-3 rounded-2xl border border-[#15803D]/25 bg-[#F0FDF4] p-4 text-sm text-[#14532D] midnight:border-[#22C55E]/35 midnight:bg-[#0D2318] midnight:text-[#BBF7D0]"
                   >
                     <CheckCircle2
-                      className="mt-0.5 h-5 w-5 shrink-0 text-[#15803D]"
+                      className="mt-0.5 h-5 w-5 shrink-0 text-[#15803D] midnight:text-[#4ADE80]"
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="font-semibold text-[#14532D]">
-                        Enquiry sent successfully
-                      </p>
-                      <p className="mt-1 leading-relaxed text-[#166534]">
-                        Thank you for reaching out to Nirbhay Masti Events. Your event enquiry has been delivered and our team will get back to you soon.
+                      <p className="font-semibold">Enquiry sent successfully</p>
+                      <p className="mt-1 leading-relaxed opacity-90">
+                        Thank you! Your event enquiry has been delivered and our team will contact you soon.
                       </p>
                     </div>
                   </div>
                 )}
 
-                {/* Delivery Error Banner (Preserves Form Data + Retry Option) */}
-                {hasSubmissionError && !isSubmitting && (
+                {/* Delivery Error Banner */}
+                {isConfigured && hasSubmissionError && !isSubmitting && (
                   <div
                     role="alert"
                     aria-live="assertive"
-                    className="flex items-start gap-3 rounded-2xl border border-[#B91C1C]/25 bg-[#FEF2F2] p-4 text-sm text-[#7F1D1D]"
+                    className="flex items-start gap-3 rounded-2xl border border-[#B91C1C]/25 bg-[#FEF2F2] p-4 text-sm text-[#7F1D1D] midnight:border-[#EF4444]/35 midnight:bg-[#2A1014] midnight:text-[#FECACA]"
                   >
                     <AlertCircle
-                      className="mt-0.5 h-5 w-5 shrink-0 text-[#B91C1C]"
+                      className="mt-0.5 h-5 w-5 shrink-0 text-[#B91C1C] midnight:text-[#F87171]"
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="font-semibold text-[#7F1D1D]">
-                        Enquiry could not be sent
-                      </p>
+                      <p className="font-semibold">Enquiry could not be sent</p>
                       {clientError && (
-                        <p className="mt-1 leading-relaxed text-[#991B1B]">
+                        <p className="mt-1 leading-relaxed opacity-90">
                           {clientError}
                         </p>
                       )}
                       <ValidationError
-                        errors={formspreeState.errors}
-                        className="mt-1 leading-relaxed text-[#991B1B]"
+                        errors={providerErrors}
+                        className="mt-1 leading-relaxed opacity-90"
                       />
-                      <p className="mt-1.5 leading-relaxed text-[#991B1B]">
-                        Your entered details have been kept above—click Retry to try again, or email us directly at{' '}
+                      <p className="mt-1.5 leading-relaxed opacity-90">
+                        Your details are saved above—click Retry or email{' '}
                         <a
                           href={`mailto:${CONTACT_PLACEHOLDERS.businessEmail}`}
                           className="font-semibold underline underline-offset-2"

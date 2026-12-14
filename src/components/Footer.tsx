@@ -25,22 +25,22 @@ export function Footer({
   };
 
   return (
-    <footer className="bg-[#1E0B3B] text-white">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+    <footer className="bg-[#170636] text-white midnight:border-t midnight:border-white/10 midnight:bg-[#05060A]">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Brand Summary */}
           <div className="lg:col-span-4">
             <a
               href="#home"
               onClick={(e) => handleNavClick(e, '#home')}
-              className="font-display text-xl font-extrabold tracking-tight text-white hover:text-[#FACC15]"
+              className="font-display text-xl font-extrabold tracking-tight text-white hover:text-[#FACC15] midnight:hover:text-[#22D3EE]"
             >
               {BRAND.name}
             </a>
-            <p className="mt-1.5 text-sm font-semibold tracking-[0.01em] text-[#FACC15]">
+            <p className="mt-1 text-sm font-semibold tracking-[0.01em] text-[#FACC15] midnight:text-[#22D3EE]">
               {BRAND.tagline}
             </p>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed tracking-[0.01em] text-[#DDD6FE]">
+            <p className="mt-3 max-w-sm text-sm leading-relaxed tracking-[0.01em] text-[#DDD6FE] midnight:text-[#94A3B8]">
               {BRAND.shortDescription}
             </p>
           </div>
@@ -50,13 +50,13 @@ export function Footer({
             <h3 className="font-display text-sm font-bold tracking-[0.01em] text-white">
               Quick Links
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#DDD6FE]">
+            <ul className="mt-3.5 space-y-2 text-sm text-[#DDD6FE] midnight:text-[#94A3B8]">
               {NAV_ITEMS.map((item) => (
                 <li key={item.href}>
                   <a
                     href={item.href}
                     onClick={(e) => handleNavClick(e, item.href)}
-                    className="transition-colors duration-150 hover:text-[#FACC15]"
+                    className="transition-colors duration-150 hover:text-[#FACC15] midnight:hover:text-[#22D3EE]"
                   >
                     {item.label}
                   </a>
@@ -68,15 +68,15 @@ export function Footer({
           {/* Service Links */}
           <div className="lg:col-span-3">
             <h3 className="font-display text-sm font-bold tracking-[0.01em] text-white">
-              Our Services
+              Services
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#DDD6FE]">
+            <ul className="mt-3.5 space-y-2 text-sm text-[#DDD6FE] midnight:text-[#94A3B8]">
               {SERVICES.map((service) => (
                 <li key={service.id}>
                   <button
                     type="button"
                     onClick={() => onSelectServiceFromFooter(service)}
-                    className="text-left transition-colors duration-150 hover:text-[#FACC15]"
+                    className="text-left transition-colors duration-150 hover:text-[#FACC15] midnight:hover:text-[#22D3EE]"
                   >
                     {service.title}
                   </button>
@@ -85,44 +85,38 @@ export function Footer({
             </ul>
           </div>
 
-          {/* Contact & Social Placeholders */}
+          {/* Contact & Social */}
           <div className="lg:col-span-3">
             <h3 className="font-display text-sm font-bold tracking-[0.01em] text-white">
-              Contact &amp; Social
+              Contact
             </h3>
-            <ul className="mt-4 space-y-2.5 text-sm text-[#DDD6FE]">
+            <ul className="mt-3.5 space-y-2 text-sm text-[#DDD6FE] midnight:text-[#94A3B8]">
               <li>{CONTACT_PLACEHOLDERS.location}</li>
               <li>
                 <a
                   href={`mailto:${CONTACT_PLACEHOLDERS.businessEmail}`}
-                  className="text-white/90 transition-colors duration-150 hover:text-[#FACC15]"
+                  className="text-white/95 transition-colors duration-150 hover:text-[#FACC15] midnight:text-[#22D3EE] midnight:hover:text-[#F97316]"
                 >
                   {CONTACT_PLACEHOLDERS.businessEmail}
                 </a>
               </li>
-              <li className="text-white/65">{CONTACT_PLACEHOLDERS.phonePlaceholder}</li>
+              <li className="text-white/60">{CONTACT_PLACEHOLDERS.phonePlaceholder}</li>
             </ul>
 
-            <div className="mt-5 border-t border-white/12 pt-4">
-              <p className="text-xs font-semibold tracking-[0.01em] text-[#FACC15]">
-                Social Media Placeholders
-              </p>
-              <ul className="mt-2.5 space-y-1.5 text-xs text-white/75">
-                {SOCIAL_PLACEHOLDERS.map((social) => (
-                  <li key={social.name} className="flex items-center justify-between gap-2">
-                    <span className="font-medium text-white/90">{social.name}</span>
-                    <span>{social.status}</span>
-                  </li>
-                ))}
-              </ul>
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/12 pt-3.5 text-xs text-white/70">
+              {SOCIAL_PLACEHOLDERS.map((social) => (
+                <span key={social.name}>
+                  {social.name} ({social.status})
+                </span>
+              ))}
             </div>
           </div>
         </div>
 
         {/* Bottom Legal Bar */}
-        <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/12 pt-6 text-xs tracking-[0.01em] text-white/70 sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-white/12 pt-5 text-xs tracking-[0.01em] text-white/65 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} {BRAND.name}. All rights reserved.</p>
-          <p>{BRAND.category} · {BRAND.location}</p>
+          <p>{BRAND.location}</p>
         </div>
       </div>
     </footer>

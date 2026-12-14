@@ -3,29 +3,100 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { About } from './components/About';
+import { AboutLearnMoreModal } from './components/AboutLearnMoreModal';
+import { BookingSteps } from './components/BookingSteps';
 import { ContactSection } from './components/ContactSection';
+import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import { MascotDetailModal } from './components/MascotDetailModal';
 import { MascotGallery } from './components/MascotGallery';
 import { Services } from './components/Services';
-import { MascotPreviewSlot, ServiceItem } from './data/siteContent';
+import { SettingsPanel } from './components/SettingsPanel';
+import {
+  MascotPreviewSlot,
+  MotionPreference,
+  ServiceItem,
+  ThemeName,
+} from './data/siteContent';
+
+const THEME_STORAGE_KEY = 'nirbhay-masti-theme';
+const MOTION_STORAGE_KEY = 'nirbhay-masti-motion';
+
+function getInitialTheme(): ThemeName {
+  if (typeof window === 'undefined') return 'midnight';
+  const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+  if (stored === 'festive' || stored === 'midnight') {
+    return stored;
+  }
+  return 'midnight';
+}
+
+function getInitialMotion(): MotionPreference {
+  if (typeof window === 'undefined') return 'smooth';
+  const stored = window.localStorage.getItem(MOTION_STORAGE_KEY);
+  return stored === 'reduced' ? 'reduced' : 'smooth';
+}
 
 export default function App() {
+  const [theme, setTheme] = useState<ThemeName>(getInitialTheme);
+  const [motionPreference, setMotionPreference] =
+    useState<MotionPreference>(getInitialMotion);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [activeService, setActiveService] = useState<ServiceItem | null>(null);
+  const [selectedMascotModal, setSelectedMascotModal] =
+    useState<MascotPreviewSlot | null>(null);
+  const [isAboutGuideOpen, setIsAboutGuideOpen] = useState(false);
   const [selectedEventType, setSelectedEventType] = useState<string>('');
   const [selectedServiceName, setSelectedServiceName] = useState<string>('');
   const [selectedMascotName, setSelectedMascotName] = useState<string>('');
 
-  const scrollToSection = useCallback((href: string) => {
-    const targetId = href.replace(/^#/, '');
-    const element = document.getElementById(targetId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage failures in restricted contexts
     }
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.motion = motionPreference;
+    try {
+      window.localStorage.setItem(MOTION_STORAGE_KEY, motionPreference);
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+  }, [motionPreference]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mq.matches);
+    const listener = (event: MediaQueryListEvent) =>
+      setPrefersReducedMotion(event.matches);
+    mq.addEventListener('change', listener);
+    return () => mq.removeEventListener('change', listener);
   }, []);
+
+  const isMotionReduced = prefersReducedMotion || motionPreference === 'reduced';
+
+  const scrollToSection = useCallback(
+    (href: string) => {
+      const targetId = href.replace(/^#/, '');
+      const element = document.getElementById(targetId);
+      if (element) {
+        element.scrollIntoView({
+          behavior: isMotionReduced ? 'auto' : 'smooth',
+          block: 'start',
+        });
+      }
+    },
+    [isMotionReduced]
+  );
 
   const handleEnquireForService = useCallback(
     (serviceTitle: string) => {
@@ -37,16 +108,23 @@ export default function App() {
     [scrollToSection]
   );
 
-  const handleEnquireForMascot = useCallback(
-    (mascot: MascotPreviewSlot) => {
+  const handlePlanEventFromMascotModal = useCallback(() => {
+    const mascot = selectedMascotModal;
+    setSelectedMascotModal(null);
+
+    if (mascot) {
       setSelectedMascotName(mascot.name);
       if (!selectedEventType && mascot.suitableEvents.length > 0) {
         setSelectedEventType(mascot.suitableEvents[0]);
       }
-      scrollToSection('#contact');
-    },
-    [scrollToSection, selectedEventType]
-  );
+    }
+    scrollToSection('#contact');
+  }, [selectedMascotModal, selectedEventType, scrollToSection]);
+
+  const handlePlanEventFromAboutGuide = useCallback(() => {
+    setIsAboutGuideOpen(false);
+    scrollToSection('#contact');
+  }, [scrollToSection]);
 
   const handleSelectServiceFromFooter = useCallback(
     (service: ServiceItem) => {
@@ -62,29 +140,56 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-[#1E1033]">
+    <div className="min-h-screen bg-white text-[#1C0D38] transition-colors duration-200 midnight:bg-[#05060A] midnight:text-[#F8FAFC]">
       <Header onNavigate={scrollToSection} />
 
       <main>
-        <Hero onNavigate={scrollToSection} />
+        <Hero
+          onNavigate={scrollToSection}
+          onViewMascot={setSelectedMascotModal}
+          isMascotModalOpen={Boolean(selectedMascotModal)}
+          isMotionReduced={isMotionReduced}
+        />
         <Services
           activeService={activeService}
           onSelectService={setActiveService}
           onEnquireForService={handleEnquireForService}
         />
-        <About />
-        <MascotGallery onEnquireForMascot={handleEnquireForMascot} />
+        <MascotGallery onViewMascot={setSelectedMascotModal} />
         <ContactSection
           selectedEventType={selectedEventType}
           selectedService={selectedServiceName}
           selectedMascot={selectedMascotName}
           onClearExternalSelections={handleClearSelections}
         />
+        <BookingSteps />
+        <About onOpenLearnMore={() => setIsAboutGuideOpen(true)} />
+        <FaqSection />
       </main>
 
       <Footer
         onNavigate={scrollToSection}
         onSelectServiceFromFooter={handleSelectServiceFromFooter}
+      />
+
+      <SettingsPanel
+        theme={theme}
+        onThemeChange={setTheme}
+        motionPreference={motionPreference}
+        onMotionChange={setMotionPreference}
+      />
+
+      <MascotDetailModal
+        mascot={selectedMascotModal}
+        prefersReducedMotion={isMotionReduced}
+        onClose={() => setSelectedMascotModal(null)}
+        onPlanEvent={handlePlanEventFromMascotModal}
+      />
+
+      <AboutLearnMoreModal
+        isOpen={isAboutGuideOpen}
+        onClose={() => setIsAboutGuideOpen(false)}
+        onPlanEvent={handlePlanEventFromAboutGuide}
       />
     </div>
   );

@@ -1,3 +1,6 @@
+export type ThemeName = 'festive' | 'midnight';
+export type MotionPreference = 'smooth' | 'reduced';
+
 export interface NavItem {
   label: string;
   href: string;
@@ -23,14 +26,16 @@ export interface ServiceItem {
 }
 
 export type MascotIllustrationKey =
-  | 'lion'
+  | 'black-gorilla'
+  | 'grey-gorilla'
   | 'panda'
+  | 'lion'
   | 'teddy'
-  | 'hero'
-  | 'elephant'
-  | 'bunny';
+  | 'elephant';
 
 export type MascotImageFit = 'auto' | 'contain' | 'cover';
+
+export type GalleryFilterKey = 'all' | 'birthdays' | 'weddings' | 'schools-public';
 
 export interface MascotPreviewSlot {
   id: string;
@@ -38,11 +43,11 @@ export interface MascotPreviewSlot {
   name: string;
   characterType: string;
   idealFor: string;
-  accentTone: 'purple' | 'orange' | 'yellow';
+  accentTone: 'purple' | 'orange' | 'yellow' | 'cyan';
   illustrationKey: MascotIllustrationKey;
   /**
    * Primary real costume photograph path (supports transparent PNG, WebP, or JPG).
-   * Example: '/images/mascots/friendly-lion.png'
+   * Example: '/images/mascots/black-gorilla.png'
    * Leave undefined until actual costume photography is added.
    */
   imageUrl?: string;
@@ -56,8 +61,32 @@ export interface MascotPreviewSlot {
   imagePosition?: string;
   /** Centralized suggested local asset path for easy photo drop-in later. */
   suggestedAssetPath: string;
+  filterTags: Exclude<GalleryFilterKey, 'all'>[];
   summary: string;
   suitableEvents: string[];
+}
+
+export interface BookingStep {
+  number: string;
+  title: string;
+  description: string;
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface AboutGuidePage {
+  id: string;
+  tabLabel: string;
+  title: string;
+  summary: string;
+  points: {
+    heading: string;
+    detail: string;
+  }[];
 }
 
 export const BRAND = {
@@ -66,25 +95,20 @@ export const BRAND = {
   category: 'Mascot Dance & All-Event Entertainment',
   location: 'Kosi Kalan, Mathura, Uttar Pradesh, India',
   shortDescription:
-    'Bringing cheerful animal and cartoon mascot dance performances and family-friendly character entertainment to celebrations across Kosi Kalan, Mathura, and nearby areas.',
+    'Animal and cartoon mascot dance performances for celebrations across Kosi Kalan, Mathura, and nearby areas.',
 };
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', href: '#home' },
   { label: 'Our Services', href: '#services' },
-  { label: 'About Us', href: '#about' },
   { label: 'Gallery', href: '#gallery' },
   { label: 'Contact', href: '#contact' },
+  { label: 'About Us', href: '#about' },
 ];
 
 export const HERO_CONTENT = {
   heading: 'Bring Your Celebrations to Life!',
-  supportingText:
-    'Make every celebration unforgettable with fun mascot dance performances and entertaining character appearances.',
-  primaryCta: 'Explore Our Services',
   secondaryCta: 'Plan Your Event',
-  reservedVisualTitle: 'Featured Mascot Spotlight',
-  reservedVisualNote: 'Reserved space for upcoming Nirbhay Masti Events mascot showcase visual.',
 };
 
 export const SERVICES: ServiceItem[] = [
@@ -94,13 +118,13 @@ export const SERVICES: ServiceItem[] = [
     title: 'Birthday Parties',
     category: 'Kids & Family',
     shortDescription:
-      'Lively mascot entrances, cheerful dance moments, and photo interactions that delight children and guests of all ages.',
+      'Lively mascot entries, upbeat dances, and joyful photo moments around the cake table.',
     details:
-      'Turn birthday celebrations into joyful memories with friendly animal and cartoon characters who welcome guests, dance during cake-cutting moments, and pose happily with children and families.',
+      'Friendly animal and cartoon characters welcome guests, dance with children during cake-cutting, and pose for memorable family photos.',
     highlights: [
-      'Grand character entry and interactive greeting',
-      'Upbeat mascot dance sessions for kids and guests',
-      'Fun group photo opportunities around the cake table',
+      'Grand character entry and guest greeting',
+      'Upbeat mascot dance sessions for kids',
+      'Fun group photos around the cake table',
     ],
     artworkKey: 'birthday',
   },
@@ -108,15 +132,15 @@ export const SERVICES: ServiceItem[] = [
     id: 'weddings-family',
     number: '02',
     title: 'Weddings & Family Celebrations',
-    category: 'Baraat, Sangeet & Receptions',
+    category: 'Baraat & Sangeet',
     shortDescription:
-      'Joyful character appearances that add playful energy to baraat welcomes, sangeet nights, and family gatherings.',
+      'Playful character appearances that energize baraat welcomes, sangeet nights, and receptions.',
     details:
-      'Add a memorable surprise to family milestones with energetic mascot performers who keep children entertained, join festive dance circles, and bring warm smiles to guests throughout the celebration.',
+      'Energetic mascot performers entertain children, join festive dance circles, and bring warm smiles to guests throughout family milestones.',
     highlights: [
       'Playful guest welcome at venue entrances',
-      'Energetic dance participation during family festivities',
-      'Kid-friendly engagement during receptions and dinners',
+      'Festive dance participation with family',
+      'Kid-friendly engagement during receptions',
     ],
     artworkKey: 'wedding',
   },
@@ -124,15 +148,15 @@ export const SERVICES: ServiceItem[] = [
     id: 'school-college',
     number: '03',
     title: 'School & College Events',
-    category: 'Annual Days & Campus Fests',
+    category: 'Annual Days & Fests',
     shortDescription:
-      'Engaging stage appearances and crowd-cheering character acts tailored for annual functions, sports days, and fests.',
+      'Cheerful stage acts and crowd interaction for annual functions, sports days, and campus fests.',
     details:
-      'Bring campus gatherings alive with safe, cheerful mascot appearances that rally student excitement during annual celebrations, cultural programs, children’s day events, and sports meets.',
+      'Safe, energetic mascot appearances that rally student excitement during annual celebrations, cultural programs, and sports meets.',
     highlights: [
-      'Cheerful stage entries and crowd interaction',
-      'Kid-safe, school-friendly character performances',
-      'Memorable photo corners for students and faculty',
+      'Cheerful stage entries and crowd cheering',
+      'Kid-safe, campus-friendly performances',
+      'Photo corners for students and teachers',
     ],
     artworkKey: 'school',
   },
@@ -140,15 +164,15 @@ export const SERVICES: ServiceItem[] = [
     id: 'festivals-occasions',
     number: '04',
     title: 'Festivals & Special Occasions',
-    category: 'Community & Cultural Gatherings',
+    category: 'Community Gatherings',
     shortDescription:
-      'Vibrant character dances and festive appearances that elevate neighborhood fairs, society programs, and holiday events.',
+      'Colorful character dances for neighborhood fairs, society programs, and holiday celebrations.',
     details:
-      'Celebrate seasonal festivals and community gatherings with colorful mascot performances that attract families, brighten stage schedules, and create a lively atmosphere for everyone attending.',
+      'Festive mascot performances that draw families together, brighten cultural stages, and keep community celebrations lively.',
     highlights: [
-      'Festive dance appearances for cultural stages',
-      'Interactive walk-around entertainment for families',
-      'Adaptable timing for society and community schedules',
+      'Festive dance appearances on stage',
+      'Walk-around interaction for families',
+      'Flexible timing for society programs',
     ],
     artworkKey: 'festival',
   },
@@ -156,15 +180,15 @@ export const SERVICES: ServiceItem[] = [
     id: 'corporate-promotions',
     number: '05',
     title: 'Corporate Events & Promotions',
-    category: 'Brand Activations & Family Days',
+    category: 'Activations & Family Days',
     shortDescription:
-      'Eye-catching mascot entertainment to draw footfall, energize product promotions, and brighten company family days.',
+      'Eye-catching mascot appearances that draw footfall, energize promotions, and brighten family days.',
     details:
-      'Stand out during promotional campaigns, retail drives, and workplace celebrations with upbeat mascot performers who greet visitors, encourage photo sharing, and create friendly brand recall.',
+      'Approachable mascot performers greet visitors, invite photos, and create friendly local attention during retail drives and company gatherings.',
     highlights: [
-      'Attention-grabbing promotional appearances',
-      'Approachable visitor engagement and photo moments',
-      'Clean, well-coordinated performance scheduling',
+      'High-visibility promotional appearances',
+      'Friendly visitor engagement and photos',
+      'Punctual, coordinated event scheduling',
     ],
     artworkKey: 'corporate',
   },
@@ -172,80 +196,224 @@ export const SERVICES: ServiceItem[] = [
     id: 'grand-openings',
     number: '06',
     title: 'Grand Openings & Public Events',
-    category: 'Store Launches & Ribbon Cuttings',
+    category: 'Store Launches',
     shortDescription:
-      'High-energy storefront welcomes and mascot dance acts that invite passersby and turn launches into local celebrations.',
+      'High-energy storefront welcomes and mascot dances that turn shop launches into celebrations.',
     details:
-      'Make opening day impossible to miss. Our cheerful mascot characters welcome incoming customers, celebrate ribbon-cutting moments, and bring joyful crowd energy right outside your venue.',
+      'Cheerful characters greet passersby, celebrate ribbon-cutting moments, and bring joyful crowd energy right outside your new venue.',
     highlights: [
-      'Storefront greeting to attract neighborhood visitors',
-      'Celebratory energy for ribbon-cutting ceremonies',
-      'Family-friendly entertainment throughout launch hours',
+      'Storefront welcomes that attract visitors',
+      'Celebratory energy for ribbon cuttings',
+      'Family-friendly entertainment during launch hours',
     ],
     artworkKey: 'opening',
   },
 ];
 
-// Editable About copy — kept free of fabricated statistics, years, or awards.
+export const BOOKING_STEPS: BookingStep[] = [
+  {
+    number: '01',
+    title: 'Choose Event & Mascot',
+    description: 'Pick your celebration type and favorite character from our lineup.',
+  },
+  {
+    number: '02',
+    title: 'Share Date & Venue',
+    description: 'Send your event date, location, and timing through our enquiry form.',
+  },
+  {
+    number: '03',
+    title: 'Enjoy Live Masti',
+    description: 'Our team arrives on time for upbeat mascot dances and guest photos.',
+  },
+];
+
 export const ABOUT_CONTENT = {
-  kicker: 'About Nirbhay Masti Events',
-  heading: 'Adding energy, warmth, and unforgettable smiles to every gathering.',
-  paragraphs: [
-    'Nirbhay Masti Events is a dedicated mascot dance and all-event entertainment service based in Kosi Kalan, Mathura, Uttar Pradesh. Our mission is simple: to turn ordinary gatherings into lively celebrations filled with laughter, rhythm, and memorable moments.',
-    'Whether it is a child’s birthday party, a joyous family wedding, a school function, a community festival, or a business grand opening, we bring fun animal and cartoon character performances designed to entertain guests of every age.',
-    'We focus on cheerful presentation, respectful family-friendly entertainment, and punctual coordination so hosts and event planners can relax and enjoy their celebration.',
-  ],
+  kicker: 'About Us',
+  heading: 'Cheerful mascot entertainment in Kosi Kalan & Mathura.',
+  shortSummary:
+    'Nirbhay Masti Events brings energetic animal and cartoon mascot dance performances to birthdays, weddings, schools, festivals, and grand openings across Kosi Kalan, Mathura, Uttar Pradesh.',
   audiences: [
     {
       title: 'Families & Hosts',
-      description: 'Thoughtful, kid-friendly entertainment for birthdays, anniversaries, and home celebrations.',
+      description: 'Kid-friendly fun for birthdays, weddings, and family gatherings.',
     },
     {
-      title: 'Schools & Institutions',
-      description: 'Safe, energetic character appearances suited for annual functions, fairs, and student events.',
+      title: 'Schools & Colleges',
+      description: 'Safe stage appearances for annual functions and campus fests.',
     },
     {
-      title: 'Businesses & Organizers',
-      description: 'Lively mascot attractions for store launches, local promotions, and public programs.',
+      title: 'Businesses & Planners',
+      description: 'High-visibility mascot welcomes for store launches and public events.',
     },
   ],
 };
 
 /**
- * Centralized mascot gallery configuration.
- * To replace any temporary illustration with a real costume photo, place the image in
- * `public/images/mascots/` and set `imageUrl` (and optional `webpUrl`) on the slot below.
+ * Multi-page factual Learn More guide for About Us.
+ * Contains strictly verified details about Nirbhay Masti Events (no fabricated metrics or claims).
  */
-export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
+export const ABOUT_LEARN_MORE_PAGES: AboutGuidePage[] = [
   {
-    id: 'mascot-slot-1',
-    slotCode: 'Slot 01',
-    name: 'Friendly Lion Character',
-    characterType: 'Animal Mascot',
-    idealFor: 'Birthdays & Grand Openings',
-    accentTone: 'orange',
-    illustrationKey: 'lion',
-    imageUrl: undefined,
-    webpUrl: undefined,
-    imageAlt:
-      'Friendly Lion animal mascot costume character from Nirbhay Masti Events for birthday parties and grand openings',
-    imageFit: 'auto',
-    imagePosition: '50% 20%',
-    suggestedAssetPath: '/images/mascots/friendly-lion.png',
+    id: 'brand-area',
+    tabLabel: 'Overview',
+    title: 'About Nirbhay Masti Events — Kosi Kalan, Mathura',
     summary:
-      'A bold, welcoming lion costume character with a cheerful presence—great for lively venue entrances, crowd greetings, and upbeat celebration photos.',
-    suitableEvents: [
-      'Birthday Parties',
-      'Grand Openings & Public Events',
-      'School & College Events',
+      'Nirbhay Masti Events ("Har Celebration Mein Masti!") is a Mascot Dance & All-Event Entertainment brand based in Kosi Kalan, Mathura, Uttar Pradesh, India.',
+    points: [
+      {
+        heading: 'Local Entertainment in Kosi Kalan & Mathura',
+        detail:
+          'We provide lively animal and cartoon mascot dance performances for celebrations across Kosi Kalan, Mathura, and nearby locations in Uttar Pradesh.',
+      },
+      {
+        heading: 'Who We Entertain',
+        detail:
+          'Our shows are tailored for families, birthday hosts, wedding planners, schools, colleges, community organizers, and local businesses.',
+      },
+      {
+        heading: 'Family-Friendly Presentation',
+        detail:
+          'Every mascot appearance is designed to be cheerful, energetic, kid-safe, and easy to coordinate alongside your venue schedule.',
+      },
     ],
   },
   {
-    id: 'mascot-slot-2',
-    slotCode: 'Slot 02',
-    name: 'Playful Panda Character',
+    id: 'event-services',
+    tabLabel: 'Event Types',
+    title: 'All-Event Mascot Entertainment Services',
+    summary:
+      'From private family celebrations to public storefront launches, our mascot dance performances adapt naturally to your occasion.',
+    points: [
+      {
+        heading: 'Birthday Parties & Kids Celebrations',
+        detail:
+          'Mascot entry welcomes, upbeat dance rounds with children, and joyful family photo sessions around the cake table.',
+      },
+      {
+        heading: 'Weddings, Baraat & Sangeet Nights',
+        detail:
+          'High-energy character appearances for wedding baraat welcomes, sangeet dance circles, and kid-friendly reception entertainment.',
+      },
+      {
+        heading: 'Schools, Festivals, Corporate & Store Openings',
+        detail:
+          'Campus annual days, society festivals, corporate family days, promotional activations, and storefront grand openings.',
+      },
+    ],
+  },
+  {
+    id: 'mascot-lineup',
+    tabLabel: 'Mascots',
+    title: 'Our Animal & Cartoon Mascot Lineup',
+    summary:
+      'Choose individual mascots or pair characters together to match the energy of your event.',
+    points: [
+      {
+        heading: 'Black Gorilla & Grey Gorilla Mascots',
+        detail:
+          'Our signature Black Gorilla and Silverback Grey Gorilla mascots bring bold stage presence and crowd-pleasing dance moves for baraats, birthdays, fests, and store launches.',
+      },
+      {
+        heading: 'Playful Panda & Friendly Lion Mascots',
+        detail:
+          'Kid-favorite animal characters suited for birthday parties, school functions, venue welcomes, and family portraits.',
+      },
+      {
+        heading: 'Cheerful Teddy & Festive Elephant Mascots',
+        detail:
+          'Warm classic and celebration mascots suited for family receptions, cultural programs, and community festivals.',
+      },
+    ],
+  },
+  {
+    id: 'booking-contact',
+    tabLabel: 'Booking',
+    title: 'How to Enquire & Book Your Event',
+    summary:
+      'Planning a celebration in Kosi Kalan, Mathura, or nearby areas is straightforward through our online Event Enquiry form.',
+    points: [
+      {
+        heading: 'Simple 3-Step Coordination',
+        detail:
+          'Select your event type and preferred mascot, submit your event date and venue location via the enquiry form, and our team will respond with availability.',
+      },
+      {
+        heading: 'Direct Business Email',
+        detail:
+          'All online enquiries are delivered directly to works.nirbhay@gmail.com so your celebration details reach our team promptly.',
+      },
+      {
+        heading: 'Service Base',
+        detail:
+          'Kosi Kalan, Mathura, Uttar Pradesh, India. Phone and WhatsApp lines will be published here once active.',
+      },
+    ],
+  },
+];
+
+/**
+ * Centralized mascot gallery configuration.
+ * Lead trio featured in the Hero moving loop:
+ *  01. Black Gorilla (Main Lead)
+ *  02. Grey Gorilla (Second Lead)
+ *  03. Playful Panda (Third Lead)
+ */
+export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
+  {
+    id: 'mascot-black-gorilla',
+    slotCode: '01',
+    name: 'Black Gorilla Mascot',
+    characterType: 'Main Signature Mascot',
+    idealFor: 'Baraats, Birthdays & Launches',
+    accentTone: 'orange',
+    illustrationKey: 'black-gorilla',
+    imageUrl: undefined,
+    webpUrl: undefined,
+    imageAlt:
+      'Black Gorilla main signature mascot costume character from Nirbhay Masti Events for grand entries and dance shows',
+    imageFit: 'auto',
+    imagePosition: '50% 20%',
+    suggestedAssetPath: '/images/mascots/black-gorilla.png',
+    filterTags: ['birthdays', 'weddings', 'schools-public'],
+    summary:
+      'Our headline Black Gorilla mascot delivers powerhouse dance moves, high-energy crowd interaction, and unforgettable grand entries.',
+    suitableEvents: [
+      'Weddings & Family Celebrations',
+      'Birthday Parties',
+      'Grand Openings & Public Events',
+    ],
+  },
+  {
+    id: 'mascot-grey-gorilla',
+    slotCode: '02',
+    name: 'Grey Gorilla Mascot',
+    characterType: 'Silverback Mascot',
+    idealFor: 'Weddings, Fests & Promotions',
+    accentTone: 'cyan',
+    illustrationKey: 'grey-gorilla',
+    imageUrl: undefined,
+    webpUrl: undefined,
+    imageAlt:
+      'Grey Silverback Gorilla mascot costume character from Nirbhay Masti Events for weddings, campus fests, and store launches',
+    imageFit: 'auto',
+    imagePosition: '50% 20%',
+    suggestedAssetPath: '/images/mascots/grey-gorilla.png',
+    filterTags: ['weddings', 'schools-public'],
+    summary:
+      'Our dynamic Silverback Grey Gorilla pairs effortlessly with Black Gorilla for duo dance battles, stage shows, and crowd cheering.',
+    suitableEvents: [
+      'Weddings & Family Celebrations',
+      'School & College Events',
+      'Corporate Events & Promotions',
+    ],
+  },
+  {
+    id: 'mascot-playful-panda',
+    slotCode: '03',
+    name: 'Playful Panda Mascot',
     characterType: 'Animal Mascot',
-    idealFor: 'Kids Parties & School Days',
+    idealFor: 'Kids Parties & Schools',
     accentTone: 'purple',
     illustrationKey: 'panda',
     imageUrl: undefined,
@@ -255,8 +423,9 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     imageFit: 'auto',
     imagePosition: '50% 20%',
     suggestedAssetPath: '/images/mascots/playful-panda.png',
+    filterTags: ['birthdays', 'schools-public'],
     summary:
-      'An adorable, kid-favorite panda mascot costume that brings warm smiles, friendly high-fives, and joyful energy to family and campus gatherings.',
+      'A kid-favorite panda mascot costume that brings warm smiles, high-fives, and playful dance energy to every family celebration.',
     suitableEvents: [
       'Birthday Parties',
       'School & College Events',
@@ -264,11 +433,35 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     ],
   },
   {
-    id: 'mascot-slot-3',
-    slotCode: 'Slot 03',
-    name: 'Cheerful Teddy Character',
+    id: 'mascot-friendly-lion',
+    slotCode: '04',
+    name: 'Friendly Lion Mascot',
+    characterType: 'Animal Mascot',
+    idealFor: 'Birthdays & Openings',
+    accentTone: 'orange',
+    illustrationKey: 'lion',
+    imageUrl: undefined,
+    webpUrl: undefined,
+    imageAlt:
+      'Friendly Lion animal mascot costume character from Nirbhay Masti Events for birthday parties and grand openings',
+    imageFit: 'auto',
+    imagePosition: '50% 20%',
+    suggestedAssetPath: '/images/mascots/friendly-lion.png',
+    filterTags: ['birthdays', 'schools-public'],
+    summary:
+      'A bold, welcoming lion mascot character—great for venue entrances, crowd greetings, and celebration photos.',
+    suitableEvents: [
+      'Birthday Parties',
+      'Grand Openings & Public Events',
+      'School & College Events',
+    ],
+  },
+  {
+    id: 'mascot-cheerful-teddy',
+    slotCode: '05',
+    name: 'Cheerful Teddy Mascot',
     characterType: 'Classic Character',
-    idealFor: 'Weddings & Family Celebrations',
+    idealFor: 'Weddings & Families',
     accentTone: 'yellow',
     illustrationKey: 'teddy',
     imageUrl: undefined,
@@ -278,8 +471,9 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     imageFit: 'auto',
     imagePosition: '50% 20%',
     suggestedAssetPath: '/images/mascots/cheerful-teddy.png',
+    filterTags: ['birthdays', 'weddings'],
     summary:
-      'A lovable teddy bear costume character suited for welcoming guests of every age, brightening family receptions, and posing for keepsake portraits.',
+      'A lovable teddy bear costume suited for welcoming guests of every age and family reception portraits.',
     suitableEvents: [
       'Weddings & Family Celebrations',
       'Birthday Parties',
@@ -287,34 +481,11 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     ],
   },
   {
-    id: 'mascot-slot-4',
-    slotCode: 'Slot 04',
-    name: 'Cartoon Hero Character',
-    characterType: 'Cartoon Mascot',
-    idealFor: 'Birthday Themes & Fests',
-    accentTone: 'orange',
-    illustrationKey: 'hero',
-    imageUrl: undefined,
-    webpUrl: undefined,
-    imageAlt:
-      'Cartoon Hero mascot costume character from Nirbhay Masti Events for themed birthday parties and campus fests',
-    imageFit: 'auto',
-    imagePosition: '50% 20%',
-    suggestedAssetPath: '/images/mascots/cartoon-hero.png',
-    summary:
-      'An energetic cartoon hero costume character designed to excite kids and young audiences during themed birthday celebrations, school fests, and stage appearances.',
-    suitableEvents: [
-      'Birthday Parties',
-      'School & College Events',
-      'Corporate Events & Promotions',
-    ],
-  },
-  {
-    id: 'mascot-slot-5',
-    slotCode: 'Slot 05',
-    name: 'Festive Elephant Character',
+    id: 'mascot-festive-elephant',
+    slotCode: '06',
+    name: 'Festive Elephant Mascot',
     characterType: 'Celebration Mascot',
-    idealFor: 'Baraat Welcomes & Festivals',
+    idealFor: 'Baraats & Festivals',
     accentTone: 'purple',
     illustrationKey: 'elephant',
     imageUrl: undefined,
@@ -324,49 +495,61 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     imageFit: 'auto',
     imagePosition: '50% 20%',
     suggestedAssetPath: '/images/mascots/festive-elephant.png',
+    filterTags: ['weddings', 'schools-public'],
     summary:
-      'A joyful festive elephant mascot costume tailored for grand family welcomes, cultural programs, baraat gatherings, and neighborhood celebrations.',
+      'A joyful festive elephant mascot tailored for baraat welcomes, cultural programs, and community festivals.',
     suitableEvents: [
       'Weddings & Family Celebrations',
       'Festivals & Special Occasions',
       'Grand Openings & Public Events',
     ],
   },
+];
+
+export const GALLERY_FILTERS: { key: GalleryFilterKey; label: string }[] = [
+  { key: 'all', label: 'All Mascots' },
+  { key: 'birthdays', label: 'Birthdays' },
+  { key: 'weddings', label: 'Weddings & Festivals' },
+  { key: 'schools-public', label: 'Schools & Openings' },
+];
+
+export const FAQ_ITEMS: FaqItem[] = [
   {
-    id: 'mascot-slot-6',
-    slotCode: 'Slot 06',
-    name: 'Party Bunny Character',
-    characterType: 'Animal Mascot',
-    idealFor: 'Promotions & Public Events',
-    accentTone: 'yellow',
-    illustrationKey: 'bunny',
-    imageUrl: undefined,
-    webpUrl: undefined,
-    imageAlt:
-      'Party Bunny animal mascot costume character from Nirbhay Masti Events for promotions, grand openings, and public events',
-    imageFit: 'auto',
-    imagePosition: '50% 20%',
-    suggestedAssetPath: '/images/mascots/party-bunny.png',
-    summary:
-      'A bright, approachable bunny mascot costume that draws cheerful attention at store launches, promotional events, children’s parties, and community fairs.',
-    suitableEvents: [
-      'Corporate Events & Promotions',
-      'Grand Openings & Public Events',
-      'Birthday Parties',
-    ],
+    id: 'faq-areas',
+    question: 'Which areas do you serve?',
+    answer:
+      'We are based in Kosi Kalan, Mathura (Uttar Pradesh) and serve celebrations in Kosi Kalan, Mathura, and nearby locations. Share your venue in the enquiry form to confirm availability.',
+  },
+  {
+    id: 'faq-safety',
+    question: 'Are the mascot performances safe for young children?',
+    answer:
+      'Yes. Our character performances are family-friendly, gentle with small children, and coordinated cleanly for homes, schools, and banquet venues.',
+  },
+  {
+    id: 'faq-characters',
+    question: 'Can I request Black Gorilla, Grey Gorilla, or Panda for my event?',
+    answer:
+      'Yes. You can choose your preferred mascot—including our signature Gorilla duo or Playful Panda—directly inside the Event Enquiry form.',
+  },
+  {
+    id: 'faq-booking',
+    question: 'How early should I send an event enquiry?',
+    answer:
+      'We recommend enquiring as soon as your event date and venue are finalized—especially for weekends, weddings, and festival seasons.',
   },
 ];
 
 export const CONTACT_PLACEHOLDERS = {
   location: 'Kosi Kalan, Mathura, Uttar Pradesh, India',
   businessEmail: 'works.nirbhay@gmail.com',
-  phonePlaceholder: 'Phone number will be added here',
+  phonePlaceholder: 'Phone number coming soon',
   emailPlaceholder: 'works.nirbhay@gmail.com',
-  whatsappPlaceholder: 'WhatsApp contact will be added here',
+  whatsappPlaceholder: 'WhatsApp contact coming soon',
 };
 
 export const SOCIAL_PLACEHOLDERS = [
-  { name: 'Instagram', status: 'Profile link coming soon' },
-  { name: 'Facebook', status: 'Page link coming soon' },
-  { name: 'YouTube', status: 'Channel link coming soon' },
+  { name: 'Instagram', status: 'Coming soon' },
+  { name: 'Facebook', status: 'Coming soon' },
+  { name: 'YouTube', status: 'Coming soon' },
 ];

@@ -183,10 +183,6 @@ export function ServiceArtwork({ artworkKey, title }: ServiceArtworkProps) {
         </svg>
       )}
 
-      {/* Quiet corner label clearly identifying visual placeholder */}
-      <div className="pointer-events-none absolute bottom-2.5 right-3 text-[11px] font-medium tracking-[0.01em] text-white/80">
-        Event Visual Placeholder
-      </div>
     </div>
   );
 }

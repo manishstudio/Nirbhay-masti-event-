@@ -1,11 +1,139 @@
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { BRAND, HERO_CONTENT } from '../data/siteContent';
+import {
+  BRAND,
+  HERO_CONTENT,
+  MASCOT_GALLERY_SLOTS,
+  MascotPreviewSlot,
+} from '../data/siteContent';
+import { MascotArtwork } from './MascotArtwork';
 
 interface HeroProps {
   onNavigate: (href: string) => void;
+  onViewMascot: (mascot: MascotPreviewSlot) => void;
+  isMascotModalOpen: boolean;
+  isMotionReduced: boolean;
 }
 
-export function Hero({ onNavigate }: HeroProps) {
+const SWIPE_THRESHOLD_PX = 36;
+const AUTO_ROTATE_MS = 3400;
+
+export function Hero({
+  onNavigate,
+  onViewMascot,
+  isMascotModalOpen,
+  isMotionReduced,
+}: HeroProps) {
+  // Featured Hero Trio: 0 = Black Gorilla (Main), 1 = Grey Gorilla (Second), 2 = Playful Panda
+  const featuredTrio = MASCOT_GALLERY_SLOTS.slice(0, 3);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [loopDirection, setLoopDirection] = useState<1 | -1>(1);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
+
+  const isDraggingRef = useRef(false);
+  const didSwipeRef = useRef(false);
+  const pointerIdRef = useRef<number | null>(null);
+  const startXRef = useRef(0);
+
+  const count = featuredTrio.length;
+
+  const stepIndex = (delta: 1 | -1) => {
+    setActiveIndex((prev) => (prev + delta + count) % count);
+  };
+
+  // Continuous moving loop bringing each of the 3 mascots one by one to center & big
+  useEffect(() => {
+    if (isMascotModalOpen || isMotionReduced) return;
+
+    const timer = window.setInterval(() => {
+      if (!isDraggingRef.current) {
+        setActiveIndex((prev) => (prev + loopDirection + count) % count);
+      }
+    }, AUTO_ROTATE_MS);
+
+    return () => window.clearInterval(timer);
+  }, [count, isMascotModalOpen, isMotionReduced, loopDirection]);
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    isDraggingRef.current = true;
+    didSwipeRef.current = false;
+    pointerIdRef.current = event.pointerId;
+    startXRef.current = event.clientX;
+    setDragOffsetX(0);
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current || pointerIdRef.current !== event.pointerId) return;
+    const deltaX = event.clientX - startXRef.current;
+
+    if (!didSwipeRef.current && Math.abs(deltaX) > 10) {
+      didSwipeRef.current = true;
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore if unavailable
+      }
+    }
+
+    if (didSwipeRef.current) {
+      setDragOffsetX(Math.max(-90, Math.min(90, deltaX * 0.45)));
+    }
+  };
+
+  const handlePointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current || pointerIdRef.current !== event.pointerId) return;
+
+    const totalDeltaX = event.clientX - startXRef.current;
+
+    if (Math.abs(totalDeltaX) >= SWIPE_THRESHOLD_PX) {
+      if (totalDeltaX > 0) {
+        // Swiped right -> bring the LEFT mascot to the center and continue in that direction
+        setLoopDirection(-1);
+        stepIndex(-1);
+      } else {
+        // Swiped left -> bring the RIGHT mascot to the center and continue in that direction
+        setLoopDirection(1);
+        stepIndex(1);
+      }
+    }
+
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // Ignore release errors
+    }
+
+    isDraggingRef.current = false;
+    pointerIdRef.current = null;
+    setDragOffsetX(0);
+
+    window.setTimeout(() => {
+      didSwipeRef.current = false;
+    }, 0);
+  };
+
+  const handleMascotClick = (slotIndex: number, mascot: MascotPreviewSlot) => {
+    if (didSwipeRef.current) return;
+
+    if (slotIndex === activeIndex) {
+      onViewMascot(mascot);
+      return;
+    }
+
+    // Bring clicked side mascot to center and follow its slide direction
+    const relative = (slotIndex - activeIndex + count) % count;
+    if (relative === 1) {
+      setLoopDirection(1);
+      setActiveIndex(slotIndex);
+    } else {
+      setLoopDirection(-1);
+      setActiveIndex(slotIndex);
+    }
+  };
+
   const handleAction = (
     event: React.MouseEvent<HTMLAnchorElement>,
     href: string
@@ -18,189 +146,109 @@ export function Hero({ onNavigate }: HeroProps) {
     <section
       id="home"
       aria-labelledby="hero-heading"
-      className="relative overflow-hidden bg-gradient-to-b from-[#FAF8FF] via-white to-white py-14 sm:py-20 lg:py-24"
+      className="relative isolate flex min-h-[82vh] flex-col justify-center overflow-hidden bg-gradient-to-b from-[#1C073B] via-[#2B0E5B] to-[#120429] text-white sm:min-h-[86vh] midnight:from-[#05060A] midnight:via-[#0B0F1A] midnight:to-[#05060A]"
     >
-      {/* Subtle geometric background accents */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#FACC15]/18 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-[#4C1D95]/10 blur-3xl"
-      />
+      {/* Atmospheric Volumetric Spotlights */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="flow-hero-spotlight absolute left-1/2 top-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F97316]/20 blur-[120px] midnight:bg-[#F97316]/22" />
+        <div className="flow-hero-spotlight absolute left-[20%] top-[28%] h-[320px] w-[320px] rounded-full bg-[#7C3AED]/24 blur-[110px] midnight:bg-[#22D3EE]/16" />
+        <div className="flow-hero-spotlight absolute right-[20%] bottom-[16%] h-[320px] w-[320px] rounded-full bg-[#FACC15]/14 blur-[110px] midnight:bg-[#22D3EE]/18" />
 
-      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
-          {/* Left Column: Copy & Primary Actions */}
-          <div className="flex flex-col justify-center lg:col-span-6">
-            <p className="text-sm font-semibold text-[#EA580C]">
-              <span>{BRAND.tagline}</span>
-              <span aria-hidden="true" className="mx-2 text-[#2E1065]/35">
-                ·
-              </span>
-              <span className="text-[#4C1D95]">{BRAND.category}</span>
-            </p>
+        {/* Subtle Center Stage Halo Ring */}
+        <div
+          className="absolute left-1/2 top-[56%] h-44 w-[520px] -translate-x-1/2 rounded-full opacity-50 blur-2xl sm:w-[680px]"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(249,115,22,0.38) 0%, rgba(34,211,238,0.18) 48%, transparent 74%)',
+          }}
+        />
+      </div>
 
-            <h1
-              id="hero-heading"
-              className="mt-4 max-w-xl font-display text-[clamp(2.35rem,4.4vw,3.75rem)] font-extrabold leading-[1.08] tracking-tight text-[#2E1065] [text-wrap:balance]"
-            >
-              {HERO_CONTENT.heading}
-            </h1>
+      {/* Centered Hero Content + Interactive 3-Mascot Center Moving Loop */}
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-4 py-12 text-center sm:px-6 sm:py-16 lg:px-8">
+        <p className="text-sm font-semibold tracking-wide text-[#FACC15] midnight:text-[#22D3EE]">
+          {BRAND.tagline}
+        </p>
 
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-[#4A3A63] sm:text-lg">
-              {HERO_CONTENT.supportingText}
-            </p>
+        <h1
+          id="hero-heading"
+          className="mt-2.5 max-w-3xl font-display text-[clamp(2.35rem,4.6vw,4rem)] font-extrabold leading-[1.06] tracking-tight text-white [text-wrap:balance]"
+        >
+          {HERO_CONTENT.heading}
+        </h1>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a
-                href="#services"
-                onClick={(e) => handleAction(e, '#services')}
-                className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-xl bg-[#EA580C] px-6 py-3 text-sm font-semibold text-white transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#C2410C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E1065] sm:text-base"
+        {/* Centered 3-Mascot Moving Loop Stage (Swipe / Slide Left-Right) */}
+        <div
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Featured mascot showcase — slide left or right to bring any mascot to the center"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
+          className="relative mt-6 flex h-[290px] w-full max-w-4xl cursor-grab items-center justify-center select-none touch-pan-y active:cursor-grabbing sm:mt-8 sm:h-[360px] lg:h-[400px]"
+        >
+          {/* Stage Pedestal Glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-4 left-1/2 h-10 w-64 -translate-x-1/2 rounded-full border border-[#FACC15]/30 bg-[#F97316]/20 blur-md sm:w-80 midnight:border-[#22D3EE]/35 midnight:bg-[#22D3EE]/16"
+          />
+
+          {featuredTrio.map((mascot, index) => {
+            // Relative position among 3 mascots: 0 = Center (BIG), 1 = Right flank, 2 = Left flank
+            const rel = (index - activeIndex + count) % count;
+            const isCenter = rel === 0;
+            const isRight = rel === 1;
+
+            const baseTranslatePercent = isCenter ? 0 : isRight ? 88 : -88;
+            const scale = isCenter ? 1.12 : 0.68;
+            const translateY = isCenter ? -6 : 24;
+            const opacity = isCenter ? 1 : 0.62;
+            const zIndex = isCenter ? 30 : 15;
+
+            return (
+              <button
+                key={mascot.id}
+                type="button"
+                onClick={() => handleMascotClick(index, mascot)}
+                aria-label={
+                  isCenter
+                    ? `View ${mascot.name} details`
+                    : `Bring ${mascot.name} to center`
+                }
+                style={{
+                  transform: `translate3d(calc(${baseTranslatePercent}% + ${dragOffsetX}px), ${translateY}px, 0) scale(${scale})`,
+                  opacity,
+                  zIndex,
+                }}
+                className="absolute bottom-4 left-1/2 -ml-[115px] h-[250px] w-[230px] origin-bottom transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#22D3EE] sm:-ml-[145px] sm:h-[315px] sm:w-[290px] lg:-ml-[165px] lg:h-[355px] lg:w-[330px]"
               >
-                <span>{HERO_CONTENT.primaryCta}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-
-              <a
-                href="#contact"
-                onClick={(e) => handleAction(e, '#contact')}
-                className="inline-flex min-h-12 items-center justify-center whitespace-nowrap shrink-0 rounded-xl border-2 border-[#2E1065]/20 bg-white px-6 py-3 text-sm font-semibold text-[#2E1065] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#2E1065] hover:bg-[#FAF8FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] sm:text-base"
-              >
-                {HERO_CONTENT.secondaryCta}
-              </a>
-            </div>
-
-            <div className="mt-8 border-t border-[#2E1065]/10 pt-5 text-sm text-[#5A4975]">
-              <span>Serving {BRAND.location}</span>
-              <span aria-hidden="true" className="mx-2 text-[#2E1065]/30">
-                ·
-              </span>
-              <span>Animal &amp; Cartoon Mascot Performances</span>
-            </div>
-          </div>
-
-          {/* Right Column: Exciting Stage Frame with Reserved Space for Future Mascot Image */}
-          <div className="flex lg:col-span-6">
-            <div className="relative flex min-h-[360px] w-full flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-br from-[#2E1065] via-[#3F1680] to-[#1E0B3B] p-6 text-white shadow-xl shadow-[#2E1065]/15 sm:min-h-[430px] sm:p-8">
-              {/* Celebratory stage spotlight graphics */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 600 480"
-                className="pointer-events-none absolute inset-0 h-full w-full"
-                preserveAspectRatio="xMidYMid slice"
-              >
-                <defs>
-                  <linearGradient id="hero-beam-left" x1="0%" y1="0%" x2="55%" y2="100%">
-                    <stop offset="0%" stopColor="#FACC15" stopOpacity="0.28" />
-                    <stop offset="100%" stopColor="#FACC15" stopOpacity="0" />
-                  </linearGradient>
-                  <linearGradient id="hero-beam-right" x1="100%" y1="0%" x2="45%" y2="100%">
-                    <stop offset="0%" stopColor="#F97316" stopOpacity="0.26" />
-                    <stop offset="100%" stopColor="#F97316" stopOpacity="0" />
-                  </linearGradient>
-                  <radialGradient id="stage-glow" cx="50%" cy="88%" r="48%">
-                    <stop offset="0%" stopColor="#FACC15" stopOpacity="0.34" />
-                    <stop offset="65%" stopColor="#F97316" stopOpacity="0.1" />
-                    <stop offset="100%" stopColor="#2E1065" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-
-                {/* Spotlight beams */}
-                <polygon points="40,0 165,0 385,480 190,480" fill="url(#hero-beam-left)" />
-                <polygon points="435,0 560,0 410,480 215,480" fill="url(#hero-beam-right)" />
-
-                {/* Stage floor glow and rings */}
-                <ellipse cx="300" cy="415" rx="235" ry="62" fill="url(#stage-glow)" />
-                <ellipse
-                  cx="300"
-                  cy="415"
-                  rx="195"
-                  ry="34"
-                  fill="none"
-                  stroke="#FACC15"
-                  strokeOpacity="0.38"
-                  strokeWidth="2"
+                <MascotArtwork
+                  slot={mascot}
+                  size="hero-bg"
+                  isDancing={isCenter && !isMascotModalOpen && !isMotionReduced}
+                  priority
+                  isActive={isCenter}
                 />
-                <ellipse
-                  cx="300"
-                  cy="415"
-                  rx="145"
-                  ry="22"
-                  fill="none"
-                  stroke="#F97316"
-                  strokeOpacity="0.45"
-                  strokeWidth="1.5"
-                />
+              </button>
+            );
+          })}
+        </div>
 
-                {/* Minimal festive confetti shapes */}
-                <rect x="78" y="88" width="14" height="6" rx="3" fill="#FACC15" transform="rotate(-24 78 88)" opacity="0.85" />
-                <rect x="498" y="102" width="14" height="6" rx="3" fill="#F97316" transform="rotate(28 498 102)" opacity="0.85" />
-                <circle cx="116" cy="186" r="5" fill="#F97316" opacity="0.7" />
-                <circle cx="486" cy="204" r="6" fill="#FACC15" opacity="0.7" />
-                <rect x="442" y="64" width="10" height="10" rx="2" fill="#FACC15" transform="rotate(18 442 64)" opacity="0.5" />
-                <rect x="134" y="62" width="9" height="9" rx="2" fill="#FFFFFF" transform="rotate(-15 134 62)" opacity="0.3" />
-              </svg>
+        {/* Single Primary Action: Plan Your Event */}
+        <div className="mt-6 flex flex-col items-center">
+          <a
+            href="#contact"
+            onClick={(e) => handleAction(e, '#contact')}
+            className="inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-xl bg-[#EA580C] px-8 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#EA580C]/30 transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#F97316] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FACC15] sm:text-base midnight:focus-visible:outline-[#22D3EE]"
+          >
+            <span>{HERO_CONTENT.secondaryCta}</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
 
-              {/* Top framing line */}
-              <div className="relative flex items-center justify-between text-xs font-medium tracking-[0.01em] text-[#FDE68A]">
-                <span>{HERO_CONTENT.reservedVisualTitle}</span>
-                <span className="text-white/75">Stage Preview Frame</span>
-              </div>
-
-              {/* Center Reserved Mascot Visual Area */}
-              <div className="relative my-6 flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-[#FACC15]/45 bg-white/[0.06] px-6 py-10 text-center backdrop-blur-[2px]">
-                {/* Stylized friendly mascot stage silhouette */}
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 160 140"
-                  className="mb-4 h-28 w-32 sm:h-32 sm:w-36"
-                >
-                  {/* Mascot friendly bear/character head silhouette outline */}
-                  <circle cx="48" cy="40" r="16" fill="#F97316" fillOpacity="0.22" stroke="#FACC15" strokeWidth="2.5" />
-                  <circle cx="112" cy="40" r="16" fill="#F97316" fillOpacity="0.22" stroke="#FACC15" strokeWidth="2.5" />
-                  <circle cx="80" cy="64" r="34" fill="#4C1D95" fillOpacity="0.55" stroke="#FACC15" strokeWidth="2.5" />
-                  {/* Party hat */}
-                  <polygon points="80,10 64,34 96,34" fill="#F97316" stroke="#FACC15" strokeWidth="2" strokeLinejoin="round" />
-                  <circle cx="80" cy="10" r="4" fill="#FACC15" />
-                  {/* Expressive happy eyes & smile */}
-                  <circle cx="69" cy="60" r="3.5" fill="#FFFFFF" />
-                  <circle cx="91" cy="60" r="3.5" fill="#FFFFFF" />
-                  <path
-                    d="M68 74 Q80 84 92 74"
-                    fill="none"
-                    stroke="#FACC15"
-                    strokeWidth="2.8"
-                    strokeLinecap="round"
-                  />
-                  {/* Shoulders / cheering arms */}
-                  <path
-                    d="M42 126 C44 102 60 96 80 96 C100 96 116 102 118 126"
-                    fill="#F97316"
-                    fillOpacity="0.25"
-                    stroke="#FFFFFF"
-                    strokeOpacity="0.7"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
-
-                <p className="font-display text-lg font-bold tracking-[0.01em] text-white sm:text-xl">
-                  Future Mascot Visual Space
-                </p>
-                <p className="mt-2 max-w-xs text-sm leading-relaxed text-[#E9D5FF]">
-                  {HERO_CONTENT.reservedVisualNote}
-                </p>
-              </div>
-
-              {/* Bottom caption */}
-              <div className="relative flex flex-wrap items-center justify-between gap-2 text-xs tracking-[0.01em] text-white/80">
-                <span>Cheerful Character Performances</span>
-                <span className="font-semibold text-[#FACC15]">{BRAND.tagline}</span>
-              </div>
-            </div>
-          </div>
+          <p className="mt-4 text-xs text-white/65 midnight:text-[#64748B]">
+            {BRAND.location}
+          </p>
         </div>
       </div>
     </section>

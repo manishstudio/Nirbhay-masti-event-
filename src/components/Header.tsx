@@ -29,13 +29,13 @@ export function Header({ onNavigate }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-[#2E1065]/10 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 h-16 border-b border-[#240B4F]/10 bg-white/95 backdrop-blur-md midnight:border-white/10 midnight:bg-[#05060A]/90">
       <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#home"
           onClick={(e) => handleLinkClick(e, '#home')}
-          className="whitespace-nowrap shrink-0 font-display text-lg font-extrabold tracking-tight text-[#2E1065] transition-colors duration-150 hover:text-[#4C1D95] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EA580C] sm:text-xl"
+          className="whitespace-nowrap shrink-0 font-display text-lg font-extrabold tracking-tight text-[#1C0D38] transition-colors duration-150 hover:text-[#4C1D95] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EA580C] sm:text-xl midnight:text-white midnight:hover:text-[#22D3EE]"
         >
           {BRAND.name}
         </a>
@@ -50,7 +50,7 @@ export function Header({ onNavigate }: HeaderProps) {
               key={item.href}
               href={item.href}
               onClick={(e) => handleLinkClick(e, item.href)}
-              className="whitespace-nowrap shrink-0 border-b-2 border-transparent py-1 text-sm font-semibold text-[#3B265C] transition-colors duration-150 hover:border-[#EA580C] hover:text-[#2E1065] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EA580C]"
+              className="whitespace-nowrap shrink-0 border-b-2 border-transparent py-1 text-sm font-semibold text-[#3B265C] transition-colors duration-150 hover:border-[#EA580C] hover:text-[#1C0D38] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EA580C] midnight:text-[#CBD5E1] midnight:hover:border-[#22D3EE] midnight:hover:text-white"
             >
               {item.label}
             </a>
@@ -62,7 +62,7 @@ export function Header({ onNavigate }: HeaderProps) {
           <a
             href="#contact"
             onClick={(e) => handleLinkClick(e, '#contact')}
-            className="hidden whitespace-nowrap shrink-0 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#C2410C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E1065] sm:inline-flex sm:items-center"
+            className="hidden whitespace-nowrap shrink-0 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#C2410C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#240B4F] sm:inline-flex sm:items-center midnight:focus-visible:outline-[#22D3EE]"
           >
             Plan Your Event
           </a>
@@ -73,7 +73,7 @@ export function Header({ onNavigate }: HeaderProps) {
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation-menu"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#2E1065]/15 text-[#2E1065] transition-colors duration-150 hover:bg-[#FAF8FF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#240B4F]/15 text-[#1C0D38] transition-colors duration-150 hover:bg-[#F8F6FC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] lg:hidden midnight:border-white/15 midnight:text-white midnight:hover:bg-[#141722]"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -88,7 +88,7 @@ export function Header({ onNavigate }: HeaderProps) {
       {mobileMenuOpen && (
         <div
           id="mobile-navigation-menu"
-          className="border-b border-[#2E1065]/10 bg-white px-4 pb-6 pt-3 shadow-lg lg:hidden"
+          className="border-b border-[#240B4F]/10 bg-white px-4 pb-6 pt-3 shadow-lg lg:hidden midnight:border-white/10 midnight:bg-[#0D1017]"
         >
           <nav aria-label="Mobile navigation" className="flex flex-col space-y-1">
             {NAV_ITEMS.map((item) => (
@@ -96,13 +96,13 @@ export function Header({ onNavigate }: HeaderProps) {
                 key={item.href}
                 href={item.href}
                 onClick={(e) => handleLinkClick(e, item.href)}
-                className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-base font-semibold text-[#2E1065] transition-colors duration-150 hover:bg-[#FAF8FF] hover:text-[#EA580C]"
+                className="flex min-h-11 items-center rounded-lg px-3 py-2.5 text-base font-semibold text-[#1C0D38] transition-colors duration-150 hover:bg-[#F8F6FC] hover:text-[#EA580C] midnight:text-white midnight:hover:bg-[#141722] midnight:hover:text-[#22D3EE]"
               >
                 {item.label}
               </a>
             ))}
           </nav>
-          <div className="mt-4 border-t border-[#2E1065]/10 pt-4">
+          <div className="mt-4 border-t border-[#240B4F]/10 pt-4 midnight:border-white/10">
             <a
               href="#contact"
               onClick={(e) => handleLinkClick(e, '#contact')}
