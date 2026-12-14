@@ -1,0 +1,82 @@
+name: Build and Deploy to InfinityFree
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: infinityfree-deploy
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Check required GitHub Secrets
+        env:
+          VITE_FORMSPREE_ENDPOINT: ${{ secrets.VITE_FORMSPREE_ENDPOINT }}
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          missing=0
+          if [ -z "$VITE_FORMSPREE_ENDPOINT" ]; then
+            echo "::warning::Secret VITE_FORMSPREE_ENDPOINT is not set. Add it in GitHub Repo Settings -> Secrets and variables -> Actions so the Contact Enquiry form delivers emails."
+          fi
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "::notice::FTP secrets (FTP_SERVER, FTP_USERNAME, FTP_PASSWORD) are not all set yet. Build will still run and produce a downloadable dist artifact, and FTP upload will be skipped until you add them."
+            echo "SKIP_FTP=true" >> "$GITHUB_ENV"
+          else
+            echo "SKIP_FTP=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build production website
+        env:
+          VITE_FORMSPREE_ENDPOINT: ${{ secrets.VITE_FORMSPREE_ENDPOINT }}
+        run: npm run build
+
+      - name: Remove unused source logo from dist before deploy
+        run: rm -rf dist/assets/aistudio
+
+      - name: Upload ready-to-host dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nirbhay-masti-dist
+          path: dist/
+          retention-days: 14
+
+      - name: Deploy dist to InfinityFree via FTP
+        if: env.SKIP_FTP == 'false'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./dist/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || '/htdocs/' }}
+          protocol: ftp
+          timeout: 60000
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .well-known/**
