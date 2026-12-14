@@ -5,7 +5,7 @@ export function BookingSteps() {
     <section
       id="how-it-works"
       aria-labelledby="booking-steps-heading"
-      className="bg-[#F8F6FC] py-16 sm:py-20 midnight:bg-[#0A0D14]"
+      className="cv-auto bg-[#F8F6FC] py-16 sm:py-20 midnight:bg-[#0A0D14]"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-xl">

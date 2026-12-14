@@ -9,7 +9,7 @@ export function FaqSection() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="bg-white py-16 sm:py-20 midnight:bg-[#0A0D14]"
+      className="cv-auto bg-white py-16 sm:py-20 midnight:bg-[#0A0D14]"
     >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div>

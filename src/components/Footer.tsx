@@ -28,19 +28,34 @@ export function Footer({
     <footer className="bg-[#170636] text-white midnight:border-t midnight:border-white/10 midnight:bg-[#05060A]">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          {/* Brand Summary */}
+          {/* Brand Summary + Official Logo */}
           <div className="lg:col-span-4">
             <a
               href="#home"
               onClick={(e) => handleNavClick(e, '#home')}
-              className="font-display text-xl font-extrabold tracking-tight text-white hover:text-[#FACC15] midnight:hover:text-[#22D3EE]"
+              className="group inline-flex items-center gap-3.5"
             >
-              {BRAND.name}
+              <span className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-white/20 bg-[#1C073B] shadow-md midnight:border-[#F97316]/45">
+                <img
+                  src={BRAND.logoUrl}
+                  alt={`${BRAND.name} logo`}
+                  width={48}
+                  height={48}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full scale-[1.22] object-cover object-[50%_40%] transition-transform duration-200 group-hover:scale-[1.28]"
+                />
+              </span>
+              <span>
+                <span className="block font-display text-xl font-extrabold tracking-tight text-white transition-colors group-hover:text-[#FACC15] midnight:group-hover:text-[#22D3EE]">
+                  {BRAND.name}
+                </span>
+                <span className="block text-sm font-semibold tracking-[0.01em] text-[#FACC15] midnight:text-[#22D3EE]">
+                  {BRAND.tagline}
+                </span>
+              </span>
             </a>
-            <p className="mt-1 text-sm font-semibold tracking-[0.01em] text-[#FACC15] midnight:text-[#22D3EE]">
-              {BRAND.tagline}
-            </p>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed tracking-[0.01em] text-[#DDD6FE] midnight:text-[#94A3B8]">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed tracking-[0.01em] text-[#DDD6FE] midnight:text-[#94A3B8]">
               {BRAND.shortDescription}
             </p>
           </div>
@@ -90,18 +105,20 @@ export function Footer({
             <h3 className="font-display text-sm font-bold tracking-[0.01em] text-white">
               Contact
             </h3>
-            <ul className="mt-3.5 space-y-2 text-sm text-[#DDD6FE] midnight:text-[#94A3B8]">
-              <li>{CONTACT_PLACEHOLDERS.location}</li>
-              <li>
-                <a
-                  href={`mailto:${CONTACT_PLACEHOLDERS.businessEmail}`}
-                  className="text-white/95 transition-colors duration-150 hover:text-[#FACC15] midnight:text-[#22D3EE] midnight:hover:text-[#F97316]"
-                >
-                  {CONTACT_PLACEHOLDERS.businessEmail}
-                </a>
-              </li>
-              <li className="text-white/60">{CONTACT_PLACEHOLDERS.phonePlaceholder}</li>
-            </ul>
+            <address className="mt-3.5 not-italic">
+              <ul className="space-y-2 text-sm text-[#DDD6FE] midnight:text-[#94A3B8]">
+                <li>{CONTACT_PLACEHOLDERS.location}</li>
+                <li>
+                  <a
+                    href={`mailto:${CONTACT_PLACEHOLDERS.businessEmail}`}
+                    className="text-white/95 transition-colors duration-150 hover:text-[#FACC15] midnight:text-[#22D3EE] midnight:hover:text-[#F97316]"
+                  >
+                    {CONTACT_PLACEHOLDERS.businessEmail}
+                  </a>
+                </li>
+                <li className="text-white/60">{CONTACT_PLACEHOLDERS.phonePlaceholder}</li>
+              </ul>
+            </address>
 
             <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/12 pt-3.5 text-xs text-white/70">
               {SOCIAL_PLACEHOLDERS.map((social) => (

@@ -62,9 +62,14 @@ export function Services({
           {SERVICES.map((service) => (
             <article
               key={service.id}
-              className="group flex w-[300px] shrink-0 flex-col rounded-2xl border border-[#240B4F]/10 bg-white p-5 transition-all duration-200 hover:-translate-y-1.5 hover:border-[#EA580C]/45 hover:shadow-xl hover:shadow-[#240B4F]/10 sm:w-[340px] midnight:border-white/10 midnight:bg-[#10141F] midnight:hover:border-[#F97316]/50 midnight:hover:shadow-black/60"
+              className="group flex w-[265px] shrink-0 flex-col rounded-2xl border border-[#240B4F]/10 bg-white p-4 transition-all duration-200 hover:-translate-y-1.5 hover:border-[#EA580C]/45 hover:shadow-xl hover:shadow-[#240B4F]/10 sm:w-[305px] sm:p-5 lg:w-[335px] midnight:border-white/10 midnight:bg-[#10141F] midnight:hover:border-[#F97316]/50 midnight:hover:shadow-black/60"
             >
-              <ServiceArtwork artworkKey={service.artworkKey} title={service.title} />
+              <ServiceArtwork
+                artworkKey={service.artworkKey}
+                title={service.title}
+                imageUrl={service.imageUrl}
+                imageAlt={service.imageAlt}
+              />
 
               <div className="mt-4 flex flex-1 flex-col">
                 <p className="text-xs font-medium text-[#6B5A87] midnight:text-[#22D3EE]">
@@ -146,6 +151,8 @@ export function Services({
               <ServiceArtwork
                 artworkKey={activeService.artworkKey}
                 title={activeService.title}
+                imageUrl={activeService.imageUrl}
+                imageAlt={activeService.imageAlt}
               />
             </div>
 

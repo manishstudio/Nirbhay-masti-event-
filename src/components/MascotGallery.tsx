@@ -86,7 +86,7 @@ export function MascotGallery({ onViewMascot }: MascotGalleryProps) {
           {filteredMascots.map((slot) => (
             <article
               key={slot.id}
-              className="group flex w-[275px] shrink-0 flex-col rounded-2xl border border-[#240B4F]/10 bg-white p-4 transition-all duration-200 hover:-translate-y-1.5 hover:border-[#EA580C]/45 hover:shadow-xl hover:shadow-[#240B4F]/10 sm:w-[300px] midnight:border-white/10 midnight:bg-[#10141F] midnight:hover:border-[#22D3EE]/50 midnight:hover:shadow-black/60"
+              className="group flex w-[265px] shrink-0 flex-col rounded-2xl border border-[#240B4F]/10 bg-white p-4 transition-all duration-200 hover:-translate-y-1.5 hover:border-[#EA580C]/45 hover:shadow-xl hover:shadow-[#240B4F]/10 sm:w-[305px] sm:p-5 lg:w-[335px] midnight:border-white/10 midnight:bg-[#10141F] midnight:hover:border-[#22D3EE]/50 midnight:hover:shadow-black/60"
             >
               <MascotArtwork slot={slot} size="card" />
 

@@ -3,25 +3,34 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { About } from './components/About';
-import { AboutLearnMoreModal } from './components/AboutLearnMoreModal';
 import { BookingSteps } from './components/BookingSteps';
 import { ContactSection } from './components/ContactSection';
 import { FaqSection } from './components/FaqSection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { MascotDetailModal } from './components/MascotDetailModal';
 import { MascotGallery } from './components/MascotGallery';
 import { Services } from './components/Services';
-import { SettingsPanel } from './components/SettingsPanel';
 import {
   MascotPreviewSlot,
   MotionPreference,
   ServiceItem,
   ThemeName,
 } from './data/siteContent';
+
+const MascotDetailModal = lazy(() =>
+  import('./components/MascotDetailModal').then((m) => ({
+    default: m.MascotDetailModal,
+  }))
+);
+
+const AboutLearnMoreModal = lazy(() =>
+  import('./components/AboutLearnMoreModal').then((m) => ({
+    default: m.AboutLearnMoreModal,
+  }))
+);
 
 const THEME_STORAGE_KEY = 'nirbhay-masti-theme';
 const MOTION_STORAGE_KEY = 'nirbhay-masti-motion';
@@ -54,8 +63,36 @@ export default function App() {
   const [selectedServiceName, setSelectedServiceName] = useState<string>('');
   const [selectedMascotName, setSelectedMascotName] = useState<string>('');
 
+  // Dynamic canonical & OpenGraph URL sync for SEO
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const currentUrl = window.location.origin + window.location.pathname;
+
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = currentUrl;
+
+    let ogUrl = document.querySelector<HTMLMetaElement>('meta[property="og:url"]');
+    if (!ogUrl) {
+      ogUrl = document.createElement('meta');
+      ogUrl.setAttribute('property', 'og:url');
+      document.head.appendChild(ogUrl);
+    }
+    ogUrl.content = currentUrl;
+  }, []);
+
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    const themeColorMeta = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]'
+    );
+    if (themeColorMeta) {
+      themeColorMeta.content = theme === 'midnight' ? '#05060A' : '#240B4F';
+    }
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
@@ -140,8 +177,14 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-[#1C0D38] transition-colors duration-200 midnight:bg-[#05060A] midnight:text-[#F8FAFC]">
-      <Header onNavigate={scrollToSection} />
+    <div className="min-h-screen overflow-x-clip bg-white text-[#1C0D38] transition-colors duration-200 midnight:bg-[#05060A] midnight:text-[#F8FAFC]">
+      <Header
+        onNavigate={scrollToSection}
+        theme={theme}
+        onThemeChange={setTheme}
+        motionPreference={motionPreference}
+        onMotionChange={setMotionPreference}
+      />
 
       <main>
         <Hero
@@ -172,25 +215,24 @@ export default function App() {
         onSelectServiceFromFooter={handleSelectServiceFromFooter}
       />
 
-      <SettingsPanel
-        theme={theme}
-        onThemeChange={setTheme}
-        motionPreference={motionPreference}
-        onMotionChange={setMotionPreference}
-      />
+      <Suspense fallback={null}>
+        {selectedMascotModal && (
+          <MascotDetailModal
+            mascot={selectedMascotModal}
+            prefersReducedMotion={isMotionReduced}
+            onClose={() => setSelectedMascotModal(null)}
+            onPlanEvent={handlePlanEventFromMascotModal}
+          />
+        )}
 
-      <MascotDetailModal
-        mascot={selectedMascotModal}
-        prefersReducedMotion={isMotionReduced}
-        onClose={() => setSelectedMascotModal(null)}
-        onPlanEvent={handlePlanEventFromMascotModal}
-      />
-
-      <AboutLearnMoreModal
-        isOpen={isAboutGuideOpen}
-        onClose={() => setIsAboutGuideOpen(false)}
-        onPlanEvent={handlePlanEventFromAboutGuide}
-      />
+        {isAboutGuideOpen && (
+          <AboutLearnMoreModal
+            isOpen={isAboutGuideOpen}
+            onClose={() => setIsAboutGuideOpen(false)}
+            onPlanEvent={handlePlanEventFromAboutGuide}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

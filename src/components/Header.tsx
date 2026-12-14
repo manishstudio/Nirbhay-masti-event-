@@ -1,13 +1,30 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { BRAND, NAV_ITEMS } from '../data/siteContent';
+import {
+  BRAND,
+  MotionPreference,
+  NAV_ITEMS,
+  ThemeName,
+} from '../data/siteContent';
+import { SettingsPanel } from './SettingsPanel';
 
 interface HeaderProps {
   onNavigate: (href: string) => void;
+  theme: ThemeName;
+  onThemeChange: (theme: ThemeName) => void;
+  motionPreference: MotionPreference;
+  onMotionChange: (pref: MotionPreference) => void;
 }
 
-export function Header({ onNavigate }: HeaderProps) {
+export function Header({
+  onNavigate,
+  theme,
+  onThemeChange,
+  motionPreference,
+  onMotionChange,
+}: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [closeSettingsSignal, setCloseSettingsSignal] = useState(0);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -25,19 +42,45 @@ export function Header({ onNavigate }: HeaderProps) {
   ) => {
     event.preventDefault();
     setMobileMenuOpen(false);
+    setCloseSettingsSignal((n) => n + 1);
     onNavigate(href);
   };
 
+  const handleToggleMobileMenu = () => {
+    setMobileMenuOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        setCloseSettingsSignal((n) => n + 1);
+      }
+      return next;
+    });
+  };
+
   return (
-    <header className="sticky top-0 z-40 h-16 border-b border-[#240B4F]/10 bg-white/95 backdrop-blur-md midnight:border-white/10 midnight:bg-[#05060A]/90">
-      <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+    <header className="sticky top-0 z-40 h-16 border-b border-[#240B4F]/10 bg-white/95 backdrop-blur-sm midnight:border-white/10 midnight:bg-[#05060A]/95">
+      <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
+        {/* Zone 1: Brand Logo + Single-line Wordmark */}
         <a
           href="#home"
           onClick={(e) => handleLinkClick(e, '#home')}
-          className="whitespace-nowrap shrink-0 font-display text-lg font-extrabold tracking-tight text-[#1C0D38] transition-colors duration-150 hover:text-[#4C1D95] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EA580C] sm:text-xl midnight:text-white midnight:hover:text-[#22D3EE]"
+          className="group inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#EA580C] sm:gap-3"
         >
-          {BRAND.name}
+          <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl border border-[#240B4F]/15 bg-[#1C073B] shadow-xs sm:h-10 sm:w-10 midnight:border-[#F97316]/40">
+            <img
+              src={BRAND.logoUrl}
+              alt=""
+              aria-hidden="true"
+              width={40}
+              height={40}
+              decoding="async"
+              fetchPriority="high"
+              referrerPolicy="no-referrer"
+              className="h-full w-full scale-[1.22] object-cover object-[50%_40%]"
+            />
+          </span>
+          <span className="font-display text-base font-extrabold tracking-tight text-[#1C0D38] transition-colors duration-150 group-hover:text-[#4C1D95] sm:text-xl midnight:text-white midnight:group-hover:text-[#22D3EE]">
+            {BRAND.name}
+          </span>
         </a>
 
         {/* Zone 2: Clean Single-Line Navigation Links */}
@@ -57,23 +100,32 @@ export function Header({ onNavigate }: HeaderProps) {
           ))}
         </nav>
 
-        {/* Zone 3: Primary Action & Mobile Toggle */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zone 3: Settings Control + Primary Action + Mobile Toggle */}
+        <div className="flex items-center gap-2 shrink-0 sm:gap-2.5">
+          <SettingsPanel
+            theme={theme}
+            onThemeChange={onThemeChange}
+            motionPreference={motionPreference}
+            onMotionChange={onMotionChange}
+            forceCloseSignal={closeSettingsSignal}
+            onOpen={() => setMobileMenuOpen(false)}
+          />
+
           <a
             href="#contact"
             onClick={(e) => handleLinkClick(e, '#contact')}
-            className="hidden whitespace-nowrap shrink-0 rounded-xl bg-[#EA580C] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#C2410C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#240B4F] sm:inline-flex sm:items-center midnight:focus-visible:outline-[#22D3EE]"
+            className="hidden whitespace-nowrap shrink-0 rounded-xl bg-[#EA580C] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#C2410C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#240B4F] sm:inline-flex sm:items-center sm:px-5 midnight:focus-visible:outline-[#22D3EE]"
           >
             Plan Your Event
           </a>
 
           <button
             type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            onClick={handleToggleMobileMenu}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-navigation-menu"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#240B4F]/15 text-[#1C0D38] transition-colors duration-150 hover:bg-[#F8F6FC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] lg:hidden midnight:border-white/15 midnight:text-white midnight:hover:bg-[#141722]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#240B4F]/15 text-[#1C0D38] transition-colors duration-150 hover:bg-[#F8F6FC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] lg:hidden midnight:border-white/15 midnight:text-white midnight:hover:bg-[#141722]"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -84,7 +136,7 @@ export function Header({ onNavigate }: HeaderProps) {
         </div>
       </div>
 
-      {/* Responsive Mobile Navigation Drawer */}
+      {/* Responsive Mobile & Tablet Navigation Drawer */}
       {mobileMenuOpen && (
         <div
           id="mobile-navigation-menu"
@@ -102,7 +154,7 @@ export function Header({ onNavigate }: HeaderProps) {
               </a>
             ))}
           </nav>
-          <div className="mt-4 border-t border-[#240B4F]/10 pt-4 midnight:border-white/10">
+          <div className="mt-4 border-t border-[#240B4F]/10 pt-4 sm:hidden midnight:border-white/10">
             <a
               href="#contact"
               onClick={(e) => handleLinkClick(e, '#contact')}

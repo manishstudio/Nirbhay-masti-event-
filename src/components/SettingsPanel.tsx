@@ -7,6 +7,9 @@ interface SettingsPanelProps {
   onThemeChange: (theme: ThemeName) => void;
   motionPreference: MotionPreference;
   onMotionChange: (pref: MotionPreference) => void;
+  /** Optional external signal to close popover (e.g. when mobile nav opens). */
+  forceCloseSignal?: number;
+  onOpen?: () => void;
 }
 
 const THEME_OPTIONS: {
@@ -34,9 +37,17 @@ export function SettingsPanel({
   onThemeChange,
   motionPreference,
   onMotionChange,
+  forceCloseSignal,
+  onOpen,
 }: SettingsPanelProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (forceCloseSignal) {
+      setOpen(false);
+    }
+  }, [forceCloseSignal]);
 
   useEffect(() => {
     if (!open) return;
@@ -64,18 +75,47 @@ export function SettingsPanel({
     };
   }, [open]);
 
+  const handleToggle = () => {
+    setOpen((prev) => {
+      const next = !prev;
+      if (next && onOpen) {
+        onOpen();
+      }
+      return next;
+    });
+  };
+
   return (
-    <div
-      ref={containerRef}
-      className="fixed bottom-5 right-5 z-40 flex flex-col items-end"
-    >
-      {/* Glassmorphic Settings Popover */}
+    <div ref={containerRef} className="relative">
+      {/* Header Settings Trigger */}
+      <button
+        type="button"
+        onClick={handleToggle}
+        aria-expanded={open}
+        aria-controls="appearance-settings-panel"
+        aria-label="Open display settings"
+        title="Display Settings"
+        className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] sm:h-10 sm:w-10 midnight:focus-visible:outline-[#22D3EE] ${
+          open
+            ? 'border-[#EA580C] bg-[#FFF7ED] text-[#EA580C] midnight:border-[#22D3EE] midnight:bg-[#141B2B] midnight:text-[#22D3EE]'
+            : 'border-[#240B4F]/15 bg-white text-[#1C0D38] hover:border-[#EA580C]/50 hover:bg-[#F8F6FC] hover:text-[#EA580C] midnight:border-white/15 midnight:bg-[#0D111B] midnight:text-white midnight:hover:border-[#22D3EE]/50 midnight:hover:bg-[#141722] midnight:hover:text-[#22D3EE]'
+        }`}
+      >
+        <Settings
+          className={`h-[18px] w-[18px] transition-transform duration-200 ${
+            open ? 'rotate-90' : ''
+          }`}
+          aria-hidden="true"
+        />
+      </button>
+
+      {/* Header Dropdown Popover */}
       {open && (
         <div
           id="appearance-settings-panel"
           role="dialog"
           aria-label="Appearance and motion settings"
-          className="mb-3 w-72 rounded-2xl border border-[#240B4F]/15 bg-white/95 p-4 shadow-2xl shadow-[#170636]/20 backdrop-blur-xl sm:w-80 midnight:border-white/14 midnight:bg-[#0D111B]/95 midnight:shadow-black/75"
+          className="absolute right-0 top-full z-50 mt-2.5 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-[#240B4F]/15 bg-white p-4 shadow-xl shadow-[#170636]/15 sm:w-80 midnight:border-white/14 midnight:bg-[#0D111B] midnight:shadow-black/75"
         >
           <div className="flex items-center justify-between border-b border-[#240B4F]/10 pb-3 midnight:border-white/10">
             <h2 className="font-display text-sm font-bold text-[#1C0D38] midnight:text-white">
@@ -105,7 +145,7 @@ export function SettingsPanel({
                     type="button"
                     onClick={() => onThemeChange(option.id)}
                     aria-pressed={isSelected}
-                    className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] midnight:focus-visible:outline-[#22D3EE] ${
+                    className={`flex w-full items-center justify-between rounded-xl border px-3 py-2.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] midnight:focus-visible:outline-[#22D3EE] ${
                       isSelected
                         ? 'border-[#EA580C] bg-[#FFF7ED] midnight:border-[#22D3EE] midnight:bg-[#141B2B]'
                         : 'border-[#240B4F]/12 bg-white hover:border-[#240B4F]/30 midnight:border-white/10 midnight:bg-[#0A0D14] midnight:hover:border-white/25'
@@ -182,23 +222,6 @@ export function SettingsPanel({
           </div>
         </div>
       )}
-
-      {/* Discreet Premium Settings Trigger */}
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-expanded={open}
-        aria-controls="appearance-settings-panel"
-        aria-label="Open display settings"
-        className="group inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[#240B4F]/15 bg-white/95 text-[#1C0D38] shadow-lg shadow-[#170636]/15 backdrop-blur-md transition-all duration-150 hover:-translate-y-0.5 hover:border-[#EA580C]/60 hover:text-[#EA580C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EA580C] midnight:border-white/15 midnight:bg-[#10141F]/95 midnight:text-white midnight:shadow-black/60 midnight:hover:border-[#22D3EE]/60 midnight:hover:text-[#22D3EE] midnight:focus-visible:outline-[#22D3EE]"
-      >
-        <Settings
-          className={`h-5 w-5 transition-transform duration-300 ${
-            open ? 'rotate-90' : 'group-hover:rotate-45'
-          }`}
-          aria-hidden="true"
-        />
-      </button>
     </div>
   );
 }

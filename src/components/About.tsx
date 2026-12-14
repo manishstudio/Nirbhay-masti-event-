@@ -10,7 +10,7 @@ export function About({ onOpenLearnMore }: AboutProps) {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="bg-[#240B4F] py-16 text-white sm:py-20 midnight:border-y midnight:border-white/10 midnight:bg-[#05060A]"
+      className="cv-auto bg-[#240B4F] py-16 text-white sm:py-20 midnight:border-y midnight:border-white/10 midnight:bg-[#05060A]"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
@@ -34,7 +34,7 @@ export function About({ onOpenLearnMore }: AboutProps) {
               <button
                 type="button"
                 onClick={onOpenLearnMore}
-                className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:-translate-y-0.5 hover:border-[#FACC15] hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FACC15] midnight:border-[#22D3EE]/40 midnight:bg-[#10141F] midnight:hover:border-[#22D3EE] midnight:hover:text-[#22D3EE]"
+                className="inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:border-[#FACC15] hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FACC15] midnight:border-[#22D3EE]/40 midnight:bg-[#10141F] midnight:hover:border-[#22D3EE] midnight:hover:text-[#22D3EE]"
               >
                 <span>Learn More</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -47,20 +47,17 @@ export function About({ onOpenLearnMore }: AboutProps) {
                 <span aria-hidden="true" className="mx-2 text-white/35">
                   ·
                 </span>
-                <span>Kosi Kalan, Mathura</span>
+                <span>Kosi Kalan, Mathura, UP</span>
               </p>
             </div>
           </div>
 
-          {/* Who We Serve Highlights */}
+          {/* Static, Clean Who We Serve Highlights (No Animation) */}
           <div className="flex flex-col justify-center gap-3.5 lg:col-span-5">
-            {ABOUT_CONTENT.audiences.map((audience, index) => (
+            {ABOUT_CONTENT.audiences.map((audience) => (
               <div
                 key={audience.title}
-                style={{ animationDelay: `${index * 1.3}s` }}
-                className={`${
-                  index % 2 === 0 ? 'flow-about-item' : 'flow-about-item-alt'
-                } rounded-2xl border border-white/14 bg-white/[0.06] px-6 py-4 backdrop-blur-xs transition-colors duration-200 hover:border-[#FACC15]/45 midnight:border-white/10 midnight:bg-[#10141F] midnight:hover:border-[#22D3EE]/40`}
+                className="rounded-2xl border border-white/14 bg-white/[0.06] px-6 py-4 midnight:border-white/10 midnight:bg-[#10141F]"
               >
                 <h3 className="font-display text-base font-bold tracking-[0.01em] text-[#FACC15] midnight:text-[#22D3EE]">
                   {audience.title}

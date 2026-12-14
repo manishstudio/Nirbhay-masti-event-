@@ -62,22 +62,35 @@ export function AboutLearnMoreModal({
       >
         {/* Top Modal Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[#240B4F]/10 px-6 py-5 sm:px-8 midnight:border-white/10">
-          <div>
-            <p className="text-xs font-semibold text-[#EA580C] midnight:text-[#22D3EE]">
-              <span>{BRAND.name}</span>
-              <span aria-hidden="true" className="mx-1.5 opacity-40">
-                ·
-              </span>
-              <span className="tabular-nums">
-                Page {pageIndex + 1} of {totalPages}
-              </span>
-            </p>
-            <h2
-              id="about-guide-title"
-              className="mt-1 font-display text-xl font-extrabold text-[#1C0D38] sm:text-2xl midnight:text-white"
-            >
-              {currentPage.title}
-            </h2>
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-[#240B4F]/15 bg-[#1C073B] midnight:border-[#F97316]/40">
+              <img
+                src={BRAND.logoUrl}
+                alt=""
+                aria-hidden="true"
+                width={40}
+                height={40}
+                referrerPolicy="no-referrer"
+                className="h-full w-full scale-[1.22] object-cover object-[50%_40%]"
+              />
+            </span>
+            <div>
+              <p className="text-xs font-semibold text-[#EA580C] midnight:text-[#22D3EE]">
+                <span>{BRAND.name}</span>
+                <span aria-hidden="true" className="mx-1.5 opacity-40">
+                  ·
+                </span>
+                <span className="tabular-nums">
+                  Page {pageIndex + 1} of {totalPages}
+                </span>
+              </p>
+              <h2
+                id="about-guide-title"
+                className="mt-1 font-display text-xl font-extrabold text-[#1C0D38] sm:text-2xl midnight:text-white"
+              >
+                {currentPage.title}
+              </h2>
+            </div>
           </div>
 
           <button

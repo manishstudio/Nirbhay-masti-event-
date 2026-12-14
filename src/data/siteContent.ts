@@ -23,6 +23,8 @@ export interface ServiceItem {
   details: string;
   highlights: string[];
   artworkKey: ServiceArtworkKey;
+  imageUrl?: string;
+  imageAlt?: string;
 }
 
 export type MascotIllustrationKey =
@@ -45,15 +47,15 @@ export interface MascotPreviewSlot {
   idealFor: string;
   accentTone: 'purple' | 'orange' | 'yellow' | 'cyan';
   illustrationKey: MascotIllustrationKey;
-  /**
-   * Primary real costume photograph path (supports transparent PNG, WebP, or JPG).
-   * Example: '/images/mascots/black-gorilla.png'
-   * Leave undefined until actual costume photography is added.
-   */
+  /** Primary 3D character render path used on the Hero stage. */
   imageUrl?: string;
   /** Optional WebP image path for progressive <picture> delivery alongside imageUrl. */
   webpUrl?: string;
-  /** Descriptive accessible alt text used when a real mascot photograph is displayed. */
+  /** Live event dancing photograph path used in the Mascot Gallery & preview modal. */
+  galleryImageUrl?: string;
+  /** Descriptive accessible alt text for the live event dancing photograph. */
+  galleryImageAlt?: string;
+  /** Descriptive accessible alt text used when the 3D character render is displayed. */
   imageAlt: string;
   /** 'auto' uses contain for transparent PNG cutouts and cover for JPG/WebP photos. */
   imageFit?: MascotImageFit;
@@ -94,6 +96,7 @@ export const BRAND = {
   tagline: 'Har Celebration Mein Masti!',
   category: 'Mascot Dance & All-Event Entertainment',
   location: 'Kosi Kalan, Mathura, Uttar Pradesh, India',
+  logoUrl: '/assets/logo-sm.webp',
   shortDescription:
     'Animal and cartoon mascot dance performances for celebrations across Kosi Kalan, Mathura, and nearby areas.',
 };
@@ -127,6 +130,9 @@ export const SERVICES: ServiceItem[] = [
       'Fun group photos around the cake table',
     ],
     artworkKey: 'birthday',
+    imageUrl: '/src/assets/images/service_birthday_party_venue_1797265979072.webp',
+    imageAlt:
+      'Joyful Indian kids birthday party celebration around a decorated tiered cake with sparklers, balloons, and smiling family guests',
   },
   {
     id: 'weddings-family',
@@ -143,6 +149,9 @@ export const SERVICES: ServiceItem[] = [
       'Kid-friendly engagement during receptions',
     ],
     artworkKey: 'wedding',
+    imageUrl: '/src/assets/images/service_wedding_baraat_celebration_1797265980189.webp',
+    imageAlt:
+      'Grand Indian wedding baraat and sangeet evening celebration with marigold florals, glowing fairy lights, and joyful dancing guests',
   },
   {
     id: 'school-college',
@@ -159,6 +168,9 @@ export const SERVICES: ServiceItem[] = [
       'Photo corners for students and teachers',
     ],
     artworkKey: 'school',
+    imageUrl: '/src/assets/images/service_school_annual_day_1797265981250.webp',
+    imageAlt:
+      'Colorful Indian school annual day cultural stage celebration with students performing dance and cheering teachers and classmates',
   },
   {
     id: 'festivals-occasions',
@@ -175,6 +187,9 @@ export const SERVICES: ServiceItem[] = [
       'Flexible timing for society programs',
     ],
     artworkKey: 'festival',
+    imageUrl: '/src/assets/images/service_festival_community_mela_1797265978875.webp',
+    imageAlt:
+      'Vibrant evening Indian community festival and neighborhood mela glowing with string lights, lanterns, decorated stalls, and smiling families',
   },
   {
     id: 'corporate-promotions',
@@ -191,6 +206,9 @@ export const SERVICES: ServiceItem[] = [
       'Punctual, coordinated event scheduling',
     ],
     artworkKey: 'corporate',
+    imageUrl: '/src/assets/images/service_corporate_event_activation_1797265980252.webp',
+    imageAlt:
+      'Polished outdoor corporate family day and promotional event lawn at dusk with an illuminated stage and smiling attendees',
   },
   {
     id: 'grand-openings',
@@ -207,6 +225,9 @@ export const SERVICES: ServiceItem[] = [
       'Family-friendly entertainment during launch hours',
     ],
     artworkKey: 'opening',
+    imageUrl: '/src/assets/images/service_grand_store_opening_1797265981778.webp',
+    imageAlt:
+      'Festive Indian showroom grand opening ribbon-cutting ceremony with a balloon and marigold arch, red carpet, and cheering crowd',
   },
 ];
 
@@ -363,69 +384,78 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
   {
     id: 'mascot-black-gorilla',
     slotCode: '01',
-    name: 'Black Gorilla Mascot',
+    name: 'Black Gorilla — Solo Stage',
     characterType: 'Main Signature Mascot',
-    idealFor: 'Baraats, Birthdays & Launches',
+    idealFor: 'Stage Shows & Launches',
     accentTone: 'orange',
     illustrationKey: 'black-gorilla',
-    imageUrl: undefined,
+    imageUrl: '/src/assets/images/black_gorilla_3d_mascot_1797264712557.webp',
     webpUrl: undefined,
+    galleryImageUrl: '/src/assets/images/event_corporate_solo_gorilla_1797265530874.webp',
+    galleryImageAlt:
+      'Black Gorilla mascot performing a solo spotlight dance on stage with guests watching at a celebration',
     imageAlt:
-      'Black Gorilla main signature mascot costume character from Nirbhay Masti Events for grand entries and dance shows',
-    imageFit: 'auto',
-    imagePosition: '50% 20%',
+      'Realistic 3D Black Gorilla main signature mascot character from Nirbhay Masti Events for grand entries and dance shows',
+    imageFit: 'cover',
+    imagePosition: '50% 42%',
     suggestedAssetPath: '/images/mascots/black-gorilla.png',
     filterTags: ['birthdays', 'weddings', 'schools-public'],
     summary:
-      'Our headline Black Gorilla mascot delivers powerhouse dance moves, high-energy crowd interaction, and unforgettable grand entries.',
+      'Our headline Black Gorilla mascot delivers powerhouse solo stage dance moves, high-energy crowd interaction, and grand entries.',
     suitableEvents: [
+      'Corporate Events & Promotions',
       'Weddings & Family Celebrations',
-      'Birthday Parties',
       'Grand Openings & Public Events',
     ],
   },
   {
     id: 'mascot-grey-gorilla',
     slotCode: '02',
-    name: 'Grey Gorilla Mascot',
+    name: 'Grey Gorilla — Grand Opening',
     characterType: 'Silverback Mascot',
-    idealFor: 'Weddings, Fests & Promotions',
+    idealFor: 'Store Launches & Public Events',
     accentTone: 'cyan',
     illustrationKey: 'grey-gorilla',
-    imageUrl: undefined,
+    imageUrl: '/src/assets/images/grey_gorilla_3d_mascot_1797264712268.webp',
     webpUrl: undefined,
+    galleryImageUrl: '/src/assets/images/event_opening_grey_gorilla_1797265532876.webp',
+    galleryImageAlt:
+      'Silverback Grey Gorilla mascot dancing solo and greeting families outside a grand opening storefront',
     imageAlt:
-      'Grey Silverback Gorilla mascot costume character from Nirbhay Masti Events for weddings, campus fests, and store launches',
-    imageFit: 'auto',
-    imagePosition: '50% 20%',
+      'Realistic 3D Silverback Grey Gorilla mascot character from Nirbhay Masti Events for weddings, campus fests, and store launches',
+    imageFit: 'cover',
+    imagePosition: '50% 42%',
     suggestedAssetPath: '/images/mascots/grey-gorilla.png',
     filterTags: ['weddings', 'schools-public'],
     summary:
-      'Our dynamic Silverback Grey Gorilla pairs effortlessly with Black Gorilla for duo dance battles, stage shows, and crowd cheering.',
+      'Our dynamic Silverback Grey Gorilla energizes storefront launches, ribbon-cuttings, and public crowds with playful solo dances.',
     suitableEvents: [
-      'Weddings & Family Celebrations',
-      'School & College Events',
+      'Grand Openings & Public Events',
       'Corporate Events & Promotions',
+      'Weddings & Family Celebrations',
     ],
   },
   {
     id: 'mascot-playful-panda',
     slotCode: '03',
-    name: 'Playful Panda Mascot',
-    characterType: 'Animal Mascot',
-    idealFor: 'Kids Parties & Schools',
+    name: 'Playful Panda — Birthday Dance',
+    characterType: 'Kids Favorite Mascot',
+    idealFor: 'Birthdays & Family Parties',
     accentTone: 'purple',
     illustrationKey: 'panda',
-    imageUrl: undefined,
+    imageUrl: '/src/assets/images/playful_panda_3d_mascot_1797264714510.webp',
     webpUrl: undefined,
+    galleryImageUrl: '/src/assets/images/event_birthday_panda_dance_1797265527563.webp',
+    galleryImageAlt:
+      'Playful Panda mascot dancing joyfully with children and parents at a decorated Indian birthday party',
     imageAlt:
-      'Playful Panda animal mascot costume character from Nirbhay Masti Events for kids parties and school celebrations',
-    imageFit: 'auto',
-    imagePosition: '50% 20%',
+      'Realistic 3D Playful Panda mascot character from Nirbhay Masti Events for kids parties and school celebrations',
+    imageFit: 'cover',
+    imagePosition: '50% 42%',
     suggestedAssetPath: '/images/mascots/playful-panda.png',
     filterTags: ['birthdays', 'schools-public'],
     summary:
-      'A kid-favorite panda mascot costume that brings warm smiles, high-fives, and playful dance energy to every family celebration.',
+      'A kid-favorite Panda mascot that dances with children around the cake table and brings warm smiles to every family party.',
     suitableEvents: [
       'Birthday Parties',
       'School & College Events',
@@ -433,74 +463,83 @@ export const MASCOT_GALLERY_SLOTS: MascotPreviewSlot[] = [
     ],
   },
   {
-    id: 'mascot-friendly-lion',
+    id: 'mascot-gorilla-baraat',
     slotCode: '04',
-    name: 'Friendly Lion Mascot',
-    characterType: 'Animal Mascot',
-    idealFor: 'Birthdays & Openings',
+    name: 'Black & Grey Gorilla — Baraat',
+    characterType: 'Duo Crowd Dance',
+    idealFor: 'Weddings & Sangeet Nights',
     accentTone: 'orange',
     illustrationKey: 'lion',
-    imageUrl: undefined,
+    imageUrl: '/src/assets/images/friendly_lion_3d_mascot_1797264712901.webp',
     webpUrl: undefined,
+    galleryImageUrl: '/src/assets/images/event_wedding_gorilla_baraat_1797265527641.webp',
+    galleryImageAlt:
+      'Black Gorilla and Grey Gorilla mascots dancing together amidst cheering guests at an Indian wedding sangeet',
     imageAlt:
-      'Friendly Lion animal mascot costume character from Nirbhay Masti Events for birthday parties and grand openings',
-    imageFit: 'auto',
-    imagePosition: '50% 20%',
-    suggestedAssetPath: '/images/mascots/friendly-lion.png',
-    filterTags: ['birthdays', 'schools-public'],
+      'Black Gorilla and Grey Gorilla duo mascot performance for Indian wedding baraat and sangeet celebrations',
+    imageFit: 'cover',
+    imagePosition: '50% 42%',
+    suggestedAssetPath: '/images/mascots/gorilla-duo-wedding.jpg',
+    filterTags: ['weddings'],
     summary:
-      'A bold, welcoming lion mascot character—great for venue entrances, crowd greetings, and celebration photos.',
+      'Black Gorilla and Silverback Grey Gorilla team up in the center of your baraat and sangeet floor to get every guest dancing.',
     suitableEvents: [
+      'Weddings & Family Celebrations',
+      'Festivals & Special Occasions',
       'Birthday Parties',
-      'Grand Openings & Public Events',
-      'School & College Events',
     ],
   },
   {
-    id: 'mascot-cheerful-teddy',
+    id: 'mascot-school-duo',
     slotCode: '05',
-    name: 'Cheerful Teddy Mascot',
-    characterType: 'Classic Character',
-    idealFor: 'Weddings & Families',
+    name: 'Gorilla & Panda — School Stage',
+    characterType: 'Campus Stage Show',
+    idealFor: 'Annual Days & College Fests',
     accentTone: 'yellow',
     illustrationKey: 'teddy',
-    imageUrl: undefined,
+    imageUrl: '/src/assets/images/cheerful_teddy_3d_mascot_1797264714125.webp',
     webpUrl: undefined,
+    galleryImageUrl: '/src/assets/images/event_school_mascot_stage_1797265528349.webp',
+    galleryImageAlt:
+      'Black Gorilla and Playful Panda mascots dancing together on a decorated Indian school annual day stage',
     imageAlt:
-      'Cheerful Teddy classic mascot costume character from Nirbhay Masti Events for weddings and family celebrations',
-    imageFit: 'auto',
-    imagePosition: '50% 20%',
-    suggestedAssetPath: '/images/mascots/cheerful-teddy.png',
-    filterTags: ['birthdays', 'weddings'],
+      'Black Gorilla and Playful Panda stage dance act for school annual functions and college fests',
+    imageFit: 'cover',
+    imagePosition: '50% 42%',
+    suggestedAssetPath: '/images/mascots/school-stage-duo.jpg',
+    filterTags: ['birthdays', 'schools-public'],
     summary:
-      'A lovable teddy bear costume suited for welcoming guests of every age and family reception portraits.',
+      'Kid-safe, upbeat synchronized dance acts by Black Gorilla and Playful Panda that keep students and teachers cheering.',
     suitableEvents: [
-      'Weddings & Family Celebrations',
+      'School & College Events',
       'Birthday Parties',
       'Festivals & Special Occasions',
     ],
   },
   {
-    id: 'mascot-festive-elephant',
+    id: 'mascot-festival-trio',
     slotCode: '06',
-    name: 'Festive Elephant Mascot',
-    characterType: 'Celebration Mascot',
-    idealFor: 'Baraats & Festivals',
+    name: 'Gorilla & Panda Trio — Festival',
+    characterType: 'All-Star Crowd Dance',
+    idealFor: 'Festivals & Grand Celebrations',
     accentTone: 'purple',
     illustrationKey: 'elephant',
-    imageUrl: undefined,
+    imageUrl: '/src/assets/images/festive_elephant_3d_mascot_1797264717858.webp',
     webpUrl: undefined,
+    galleryImageUrl: '/src/assets/images/event_festival_trio_dance_1797265531525.webp',
+    galleryImageAlt:
+      'Black Gorilla, Grey Gorilla, and Playful Panda mascots dancing together with Indian families and children at an evening festival',
     imageAlt:
-      'Festive Elephant celebration mascot costume character from Nirbhay Masti Events for baraat welcomes and cultural festivals',
-    imageFit: 'auto',
-    imagePosition: '50% 20%',
-    suggestedAssetPath: '/images/mascots/festive-elephant.png',
-    filterTags: ['weddings', 'schools-public'],
+      'Black Gorilla, Grey Gorilla, and Playful Panda trio mascot dance celebration at a community festival',
+    imageFit: 'cover',
+    imagePosition: '50% 42%',
+    suggestedAssetPath: '/images/mascots/festival-trio.jpg',
+    filterTags: ['birthdays', 'weddings', 'schools-public'],
     summary:
-      'A joyful festive elephant mascot tailored for baraat welcomes, cultural programs, and community festivals.',
+      'All three stars—Black Gorilla, Grey Gorilla, and Playful Panda—dancing together with families and kids for maximum festive energy.',
     suitableEvents: [
-      'Weddings & Family Celebrations',
       'Festivals & Special Occasions',
+      'Weddings & Family Celebrations',
       'Grand Openings & Public Events',
     ],
   },

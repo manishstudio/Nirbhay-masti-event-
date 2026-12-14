@@ -462,7 +462,13 @@ export function MascotArtwork({
   isActive = false,
 }: MascotArtworkProps) {
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const primarySrc = slot.imageUrl?.trim() || slot.webpUrl?.trim() || '';
+  const useGalleryPhoto = size !== 'hero-bg' && Boolean(slot.galleryImageUrl?.trim());
+  const primarySrc = useGalleryPhoto
+    ? slot.galleryImageUrl!.trim()
+    : slot.imageUrl?.trim() || slot.webpUrl?.trim() || '';
+  const resolvedAlt = useGalleryPhoto
+    ? slot.galleryImageAlt || slot.imageAlt || slot.name
+    : slot.imageAlt || slot.name;
   const hasPhotoSource = Boolean(primarySrc);
 
   const [loadStatus, setLoadStatus] = useState<ImageLoadStatus>(
@@ -507,35 +513,44 @@ export function MascotArtwork({
   }[slot.accentTone];
 
   const showPhoto = hasPhotoSource && loadStatus !== 'error';
-  const resolvedFit = resolveImageFit(slot, primarySrc);
+  const resolvedFit = useGalleryPhoto ? 'cover' : resolveImageFit(slot, primarySrc);
   const isCutout = resolvedFit === 'contain';
-  const objectPosition = isCutout
-    ? slot.imageFit === 'contain' && slot.imagePosition
-      ? slot.imagePosition
-      : '50% 100%'
-    : slot.imagePosition || '50% 20%';
+  const objectPosition = useGalleryPhoto
+    ? '50% 35%'
+    : isCutout
+      ? slot.imageFit === 'contain' && slot.imagePosition
+        ? slot.imagePosition
+        : '50% 100%'
+      : slot.imagePosition || '50% 20%';
 
   if (size === 'hero-bg') {
     return (
       <div className={`relative h-full w-full ${isDancing ? 'mascot-dancing' : ''}`}>
         {showPhoto ? (
-          <picture className="block h-full w-full">
-            {slot.webpUrl && slot.imageUrl && slot.webpUrl !== slot.imageUrl && (
-              <source type="image/webp" srcSet={slot.webpUrl} />
-            )}
-            <img
-              ref={imgRef}
-              src={primarySrc}
-              alt={slot.imageAlt || slot.name}
-              loading="eager"
-              decoding="async"
-              draggable={false}
-              referrerPolicy="no-referrer"
-              onLoad={() => setLoadStatus('loaded')}
-              onError={() => setLoadStatus('error')}
-              className="mascot-photo-cutout h-full w-full select-none object-contain drop-shadow-[0_24px_38px_rgba(0,0,0,0.65)]"
-            />
-          </picture>
+          <div className="hero-mascot-feather relative h-full w-full overflow-hidden rounded-[2.2rem]">
+            <picture className="block h-full w-full">
+              {slot.webpUrl && slot.imageUrl && slot.webpUrl !== slot.imageUrl && (
+                <source type="image/webp" srcSet={slot.webpUrl} />
+              )}
+              <img
+                ref={imgRef}
+                src={primarySrc}
+                alt={resolvedAlt}
+                width={600}
+                height={800}
+                loading="eager"
+                decoding="async"
+                fetchPriority={isActive ? 'high' : 'auto'}
+                draggable={false}
+                referrerPolicy="no-referrer"
+                onLoad={() => setLoadStatus('loaded')}
+                onError={() => setLoadStatus('error')}
+                className={`mascot-photo-cutout h-full w-full select-none object-cover object-center transition-opacity duration-300 ${
+                  loadStatus === 'loaded' ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+            </picture>
+          </div>
         ) : (
           <div className="h-full w-full drop-shadow-[0_24px_38px_rgba(0,0,0,0.55)]">
             <CharacterSvg illustrationKey={slot.illustrationKey} />
@@ -545,20 +560,26 @@ export function MascotArtwork({
     );
   }
 
-  const imgWidth = size === 'modal' ? 640 : 480;
-  const imgHeight = size === 'modal' ? 480 : 516;
+  const imgWidth = useGalleryPhoto ? 640 : size === 'modal' ? 600 : 480;
+  const imgHeight = useGalleryPhoto ? 480 : size === 'modal' ? 800 : 640;
   const imgSizes =
     size === 'modal'
       ? '(max-width: 640px) 92vw, 460px'
-      : '(max-width: 640px) 220px, (max-width: 1024px) 250px, 280px';
+      : '(max-width: 640px) 260px, (max-width: 1024px) 290px, 310px';
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-2xl bg-gradient-to-b ${stagePalette.bg} ${
-        size === 'modal' ? 'aspect-[4/3]' : 'aspect-[4/4.1]'
-      } ${isDancing ? 'mascot-dancing' : ''}`}
+      className={`relative w-full overflow-hidden rounded-2xl bg-[#070910] ${
+        useGalleryPhoto
+          ? 'aspect-[4/3]'
+          : size === 'modal'
+            ? 'aspect-[4/4.2] max-h-[380px]'
+            : 'aspect-[3/3.85]'
+      } ${!showPhoto ? `bg-gradient-to-b ${stagePalette.bg}` : ''} ${
+        isDancing && !useGalleryPhoto ? 'mascot-dancing' : ''
+      }`}
     >
-      {/* Stage spotlight & pedestal backdrop */}
+      {/* Stage spotlight & pedestal backdrop for transparent PNGs or SVG fallback */}
       {(!showPhoto || isCutout) && (
         <svg
           viewBox="0 0 240 260"
@@ -592,20 +613,20 @@ export function MascotArtwork({
           {loadStatus === 'loading' && (
             <div
               aria-hidden="true"
-              className="absolute inset-0 flex items-center justify-center bg-[#0B0D14]/45"
+              className="absolute inset-0 flex items-center justify-center bg-[#070910]"
             >
               <div className="h-10 w-10 rounded-full border-2 border-[#22D3EE]/30 border-t-[#F97316] motion-safe:animate-spin" />
             </div>
           )}
 
           <picture className="block h-full w-full">
-            {slot.webpUrl && slot.imageUrl && slot.webpUrl !== slot.imageUrl && (
+            {!useGalleryPhoto && slot.webpUrl && slot.imageUrl && slot.webpUrl !== slot.imageUrl && (
               <source type="image/webp" srcSet={slot.webpUrl} sizes={imgSizes} />
             )}
             <img
               ref={imgRef}
               src={primarySrc}
-              alt={slot.imageAlt || slot.name}
+              alt={resolvedAlt}
               width={imgWidth}
               height={imgHeight}
               sizes={imgSizes}
@@ -616,21 +637,25 @@ export function MascotArtwork({
               referrerPolicy="no-referrer"
               onLoad={() => setLoadStatus('loaded')}
               onError={() => setLoadStatus('error')}
-              style={{ objectPosition }}
-              className={`h-full w-full select-none transition-opacity duration-200 ${
+              style={{ objectPosition: size === 'modal' && !useGalleryPhoto ? '50% 50%' : objectPosition }}
+              className={`h-full w-full select-none transition-all duration-300 ${
                 loadStatus === 'loaded' ? 'opacity-100' : 'opacity-0'
               } ${
-                isCutout
-                  ? 'mascot-photo-cutout object-contain p-3 pb-2 pt-5 drop-shadow-[0_14px_18px_rgba(0,0,0,0.55)]'
-                  : 'mascot-photo-framed object-cover'
+                useGalleryPhoto
+                  ? 'object-cover group-hover:scale-[1.04]'
+                  : size === 'modal'
+                    ? 'mascot-photo-framed object-contain p-1'
+                    : isCutout
+                      ? 'mascot-photo-cutout object-contain p-3 pb-2 pt-5 drop-shadow-[0_14px_18px_rgba(0,0,0,0.55)]'
+                      : 'mascot-photo-framed object-cover'
               }`}
             />
           </picture>
 
-          {!isCutout && loadStatus === 'loaded' && (
+          {!isCutout && size !== 'modal' && loadStatus === 'loaded' && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#07080D]/45 via-transparent to-[#07080D]/15"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#070910]/45 via-transparent to-transparent"
             />
           )}
         </div>

@@ -88,11 +88,11 @@ export function Hero({
 
     if (Math.abs(totalDeltaX) >= SWIPE_THRESHOLD_PX) {
       if (totalDeltaX > 0) {
-        // Swiped right -> bring the LEFT mascot to the center and continue in that direction
+        // Swiped right -> bring the LEFT mascot to center and continue loop in that direction
         setLoopDirection(-1);
         stepIndex(-1);
       } else {
-        // Swiped left -> bring the RIGHT mascot to the center and continue in that direction
+        // Swiped left -> bring the RIGHT mascot to center and continue loop in that direction
         setLoopDirection(1);
         stepIndex(1);
       }
@@ -123,7 +123,6 @@ export function Hero({
       return;
     }
 
-    // Bring clicked side mascot to center and follow its slide direction
     const relative = (slotIndex - activeIndex + count) % count;
     if (relative === 1) {
       setLoopDirection(1);
@@ -146,52 +145,46 @@ export function Hero({
     <section
       id="home"
       aria-labelledby="hero-heading"
-      className="relative isolate flex min-h-[82vh] flex-col justify-center overflow-hidden bg-gradient-to-b from-[#1C073B] via-[#2B0E5B] to-[#120429] text-white sm:min-h-[86vh] midnight:from-[#05060A] midnight:via-[#0B0F1A] midnight:to-[#05060A]"
+      className="relative isolate flex min-h-[84vh] flex-col justify-center overflow-x-clip bg-gradient-to-b from-[#0E041E] via-[#170636] to-[#0B0418] text-white sm:min-h-[88vh] midnight:from-[#05060A] midnight:via-[#070910] midnight:to-[#05060A]"
     >
-      {/* Atmospheric Volumetric Spotlights */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="flow-hero-spotlight absolute left-1/2 top-1/2 h-[460px] w-[460px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F97316]/20 blur-[120px] midnight:bg-[#F97316]/22" />
-        <div className="flow-hero-spotlight absolute left-[20%] top-[28%] h-[320px] w-[320px] rounded-full bg-[#7C3AED]/24 blur-[110px] midnight:bg-[#22D3EE]/16" />
-        <div className="flow-hero-spotlight absolute right-[20%] bottom-[16%] h-[320px] w-[320px] rounded-full bg-[#FACC15]/14 blur-[110px] midnight:bg-[#22D3EE]/18" />
+      {/* Lightweight GPU-Free Volumetric Spotlights (Pure Radial Gradients) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+        style={{
+          background:
+            'radial-gradient(ellipse 46% 36% at 50% 56%, rgba(249,115,22,0.22) 0%, transparent 72%), radial-gradient(ellipse 34% 30% at 20% 34%, rgba(34,211,238,0.14) 0%, transparent 70%), radial-gradient(ellipse 34% 30% at 80% 74%, rgba(34,211,238,0.14) 0%, transparent 70%)',
+        }}
+      />
 
-        {/* Subtle Center Stage Halo Ring */}
-        <div
-          className="absolute left-1/2 top-[56%] h-44 w-[520px] -translate-x-1/2 rounded-full opacity-50 blur-2xl sm:w-[680px]"
-          style={{
-            background:
-              'radial-gradient(ellipse at center, rgba(249,115,22,0.38) 0%, rgba(34,211,238,0.18) 48%, transparent 74%)',
-          }}
-        />
-      </div>
-
-      {/* Centered Hero Content + Interactive 3-Mascot Center Moving Loop */}
-      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-4 py-12 text-center sm:px-6 sm:py-16 lg:px-8">
-        <p className="text-sm font-semibold tracking-wide text-[#FACC15] midnight:text-[#22D3EE]">
+      {/* Centered Hero Content + 20% Larger 3D Mascot Moving Loop (Mobile, Tablet & Desktop) */}
+      <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-4 pb-10 pt-5 text-center sm:px-6 sm:pb-14 sm:pt-7 lg:px-8 lg:pb-14 lg:pt-8">
+        <p className="relative z-30 text-xs font-semibold tracking-wide text-[#FACC15] sm:text-sm midnight:text-[#22D3EE]">
           {BRAND.tagline}
         </p>
 
         <h1
           id="hero-heading"
-          className="mt-2.5 max-w-3xl font-display text-[clamp(2.35rem,4.6vw,4rem)] font-extrabold leading-[1.06] tracking-tight text-white [text-wrap:balance]"
+          className="relative z-30 mt-2 max-w-3xl font-display text-[clamp(2.1rem,4.6vw,3.9rem)] font-extrabold leading-[1.06] tracking-tight text-white [text-wrap:balance]"
         >
           {HERO_CONTENT.heading}
         </h1>
 
-        {/* Centered 3-Mascot Moving Loop Stage (Swipe / Slide Left-Right) */}
+        {/* Centered 3D Mascot Moving Loop Stage (+20% Larger & Tuned for Mobile / Tablet / Desktop) */}
         <div
           role="region"
           aria-roledescription="carousel"
-          aria-label="Featured mascot showcase — slide left or right to bring any mascot to the center"
+          aria-label="Featured 3D mascot showcase — slide left or right to bring any mascot to the center"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
-          className="relative mt-6 flex h-[290px] w-full max-w-4xl cursor-grab items-center justify-center select-none touch-pan-y active:cursor-grabbing sm:mt-8 sm:h-[360px] lg:h-[400px]"
+          className="hero-stage-vars relative z-20 mt-10 flex h-[385px] w-full max-w-5xl cursor-grab items-center justify-center select-none touch-pan-y active:cursor-grabbing sm:mt-12 sm:h-[490px] lg:mt-14 lg:h-[550px]"
         >
-          {/* Stage Pedestal Glow */}
+          {/* Luminous Stage Floor Glow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-4 left-1/2 h-10 w-64 -translate-x-1/2 rounded-full border border-[#FACC15]/30 bg-[#F97316]/20 blur-md sm:w-80 midnight:border-[#22D3EE]/35 midnight:bg-[#22D3EE]/16"
+            className="pointer-events-none absolute bottom-3 left-1/2 h-11 w-64 -translate-x-1/2 rounded-full border border-[#FACC15]/30 bg-[#F97316]/25 blur-md sm:w-80 lg:w-96 midnight:border-[#22D3EE]/35 midnight:bg-[#22D3EE]/18"
           />
 
           {featuredTrio.map((mascot, index) => {
@@ -200,10 +193,10 @@ export function Hero({
             const isCenter = rel === 0;
             const isRight = rel === 1;
 
-            const baseTranslatePercent = isCenter ? 0 : isRight ? 88 : -88;
-            const scale = isCenter ? 1.12 : 0.68;
-            const translateY = isCenter ? -6 : 24;
-            const opacity = isCenter ? 1 : 0.62;
+            const flankDirection = isCenter ? 0 : isRight ? 1 : -1;
+            const scale = isCenter ? 1.14 : 0.72;
+            const translateY = isCenter ? -6 : 22;
+            const opacity = isCenter ? 1 : 0.58;
             const zIndex = isCenter ? 30 : 15;
 
             return (
@@ -217,11 +210,11 @@ export function Hero({
                     : `Bring ${mascot.name} to center`
                 }
                 style={{
-                  transform: `translate3d(calc(${baseTranslatePercent}% + ${dragOffsetX}px), ${translateY}px, 0) scale(${scale})`,
+                  transform: `translate3d(calc(var(--hero-flank-x) * ${flankDirection} + ${dragOffsetX}px), ${translateY}px, 0) scale(${scale})`,
                   opacity,
                   zIndex,
                 }}
-                className="absolute bottom-4 left-1/2 -ml-[115px] h-[250px] w-[230px] origin-bottom transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#22D3EE] sm:-ml-[145px] sm:h-[315px] sm:w-[290px] lg:-ml-[165px] lg:h-[355px] lg:w-[330px]"
+                className="absolute bottom-3 left-1/2 -ml-[138px] h-[330px] w-[276px] origin-bottom transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#22D3EE] sm:-ml-[174px] sm:h-[420px] sm:w-[348px] lg:-ml-[198px] lg:h-[476px] lg:w-[396px]"
               >
                 <MascotArtwork
                   slot={mascot}
@@ -236,7 +229,7 @@ export function Hero({
         </div>
 
         {/* Single Primary Action: Plan Your Event */}
-        <div className="mt-6 flex flex-col items-center">
+        <div className="mt-5 flex flex-col items-center sm:mt-6">
           <a
             href="#contact"
             onClick={(e) => handleAction(e, '#contact')}

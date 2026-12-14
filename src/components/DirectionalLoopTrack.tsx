@@ -21,6 +21,7 @@ export function DirectionalLoopTrack({
   copies = 2,
   ariaLabel,
 }: DirectionalLoopTrackProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const firstSegmentRef = useRef<HTMLDivElement | null>(null);
 
@@ -35,6 +36,22 @@ export function DirectionalLoopTrack({
   const dragVelocityDirRef = useRef<-1 | 1>(initialDirection);
 
   const [isDraggingUI, setIsDraggingUI] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+
+  // Only animate while visible in/near viewport to save CPU and battery
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting);
+      },
+      { rootMargin: '140px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   // Keep segment width accurately measured across resizes / filter changes
   useEffect(() => {
@@ -58,8 +75,10 @@ export function DirectionalLoopTrack({
     return () => observer.disconnect();
   }, [children, copies]);
 
-  // Continuous GPU-accelerated rAF loop — never stops on hover; reverses direction on swipe
+  // Continuous GPU-accelerated rAF loop — runs only while in view; never stops on hover; reverses direction on swipe
   useEffect(() => {
+    if (!isInView) return;
+
     let rafId = 0;
     let lastTime = performance.now();
 
@@ -100,7 +119,7 @@ export function DirectionalLoopTrack({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [speed]);
+  }, [speed, isInView]);
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -181,6 +200,7 @@ export function DirectionalLoopTrack({
 
   return (
     <div
+      ref={containerRef}
       role="region"
       aria-label={ariaLabel}
       onPointerDown={handlePointerDown}

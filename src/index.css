@@ -60,16 +60,15 @@
   }
 }
 
+/* Below-the-fold rendering optimization for fast initial paint */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
 /* Global user motion pause from Settings */
-html[data-motion="reduced"] .loop-flow-track,
 html[data-motion="reduced"] .flow-step-card,
 html[data-motion="reduced"] .flow-beam,
-html[data-motion="reduced"] .flow-about-item,
-html[data-motion="reduced"] .flow-mascot-float,
-html[data-motion="reduced"] .flow-hero-spotlight,
-html[data-motion="reduced"] .flow-hero-drift-main,
-html[data-motion="reduced"] .flow-hero-drift-second,
-html[data-motion="reduced"] .flow-hero-drift-panda,
 html[data-motion="reduced"] .flow-divider-sweep,
 html[data-motion="reduced"] .mascot-dancing,
 html[data-motion="reduced"] .mascot-dancing * {
@@ -171,15 +170,6 @@ html[data-motion="reduced"] .mascot-dancing * {
   }
 }
 
-@keyframes mascot-photo-framed-groove {
-  0%, 100% {
-    transform: scale(1.04) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: scale(1.065) translate3d(0, -3px, 0);
-  }
-}
-
 .mascot-body,
 .mascot-head,
 .mascot-arm-left,
@@ -214,37 +204,30 @@ html[data-motion="reduced"] .mascot-dancing * {
 
 .mascot-dancing .mascot-body {
   animation: mascot-body-groove 1.15s ease-in-out infinite;
-  will-change: transform;
 }
 
 .mascot-dancing .mascot-head {
   animation: mascot-head-bob 1.15s ease-in-out infinite;
-  will-change: transform;
 }
 
 .mascot-dancing .mascot-arm-left {
   animation: mascot-arm-left-dance 1.15s ease-in-out infinite;
-  will-change: transform;
 }
 
 .mascot-dancing .mascot-arm-right {
   animation: mascot-arm-right-dance 1.15s ease-in-out infinite;
-  will-change: transform;
 }
 
 .mascot-dancing .mascot-foot-left {
   animation: mascot-foot-left-tap 1.15s ease-in-out infinite;
-  will-change: transform;
 }
 
 .mascot-dancing .mascot-foot-right {
   animation: mascot-foot-right-tap 1.15s ease-in-out infinite;
-  will-change: transform;
 }
 
 .mascot-dancing .mascot-stage-shadow {
   animation: mascot-shadow-pulse 1.15s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 
 .mascot-dancing .mascot-photo-cutout {
@@ -254,98 +237,46 @@ html[data-motion="reduced"] .mascot-dancing * {
 }
 
 .mascot-dancing .mascot-photo-framed {
-  transform-origin: 50% 35%;
-  animation: mascot-photo-framed-groove 2.2s ease-in-out infinite;
-  will-change: transform;
+  transform-origin: 50% 85%;
+  animation: mascot-photo-groove 1.45s ease-in-out infinite;
+}
+
+/* Seamless radial edge feathering for 3D mascot renders on the Hero stage */
+.hero-mascot-feather {
+  -webkit-mask-image: radial-gradient(
+    ellipse 64% 72% at 50% 48%,
+    #000 58%,
+    rgba(0, 0, 0, 0.72) 76%,
+    transparent 99%
+  );
+  mask-image: radial-gradient(
+    ellipse 64% 72% at 50% 48%,
+    #000 58%,
+    rgba(0, 0, 0, 0.72) 76%,
+    transparent 99%
+  );
+}
+
+/* Responsive orbital flank spread for Mobile, Tablet, and Desktop */
+.hero-stage-vars {
+  --hero-flank-x: 56%;
+}
+
+@media (min-width: 640px) {
+  .hero-stage-vars {
+    --hero-flank-x: 74%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-stage-vars {
+    --hero-flank-x: 84%;
+  }
 }
 
 /* =========================================================
-   2. Hero Animated Background Stage Choreography
+   2. Directional Loop Edge Mask & Subtle Accents
    ========================================================= */
-@keyframes hero-drift-main {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(0, -14px, 0) scale(1.025);
-  }
-}
-
-@keyframes hero-drift-second {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(-1.5deg);
-  }
-  50% {
-    transform: translate3d(-10px, -12px, 0) rotate(1.5deg);
-  }
-}
-
-@keyframes hero-drift-panda {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(1.8deg);
-  }
-  50% {
-    transform: translate3d(12px, -10px, 0) rotate(-1.8deg);
-  }
-}
-
-@keyframes hero-spotlight-pulse {
-  0%, 100% {
-    opacity: 0.55;
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.08) translate3d(0, -8px, 0);
-  }
-}
-
-.flow-hero-drift-main {
-  animation: hero-drift-main 4.6s ease-in-out infinite;
-  will-change: transform;
-}
-
-.flow-hero-drift-second {
-  animation: hero-drift-second 5.4s ease-in-out infinite;
-  animation-delay: -1.6s;
-  will-change: transform;
-}
-
-.flow-hero-drift-panda {
-  animation: hero-drift-panda 6.2s ease-in-out infinite;
-  animation-delay: -2.8s;
-  will-change: transform;
-}
-
-.flow-hero-spotlight {
-  animation: hero-spotlight-pulse 7.5s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-/* =========================================================
-   3. Section-Specific Moving Loop Flow Animations
-   ========================================================= */
-
-/* (A) Services Container: Continuous Leftward Infinite Ribbon Stream */
-@keyframes marquee-left {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-/* (B) Mascot Gallery Container: Opposite Rightward Infinite Showcase Stream */
-@keyframes marquee-right {
-  0% {
-    transform: translate3d(-50%, 0, 0);
-  }
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 .flow-marquee-mask {
   -webkit-mask-image: linear-gradient(
     to right,
@@ -363,51 +294,13 @@ html[data-motion="reduced"] .mascot-dancing * {
   );
 }
 
-.flow-marquee-services {
-  display: flex;
-  width: max-content;
-  animation: marquee-left 38s linear infinite;
-  will-change: transform;
-}
-
-.flow-marquee-gallery {
-  display: flex;
-  width: max-content;
-  animation: marquee-right 34s linear infinite;
-  will-change: transform;
-}
-
-.flow-marquee-group:hover .loop-flow-track,
-.flow-marquee-group:focus-within .loop-flow-track {
-  animation-play-state: paused;
-}
-
-/* (C) Mascot Gallery Items: Buoyant Staggered Float Flow */
-@keyframes mascot-card-bob {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -8px, 0);
-  }
-}
-
-.flow-mascot-float {
-  animation: mascot-card-bob 4.4s ease-in-out infinite;
-  will-change: transform;
-}
-
-.flow-mascot-float:hover {
-  animation-play-state: paused;
-}
-
-/* (D) How Booking Works: Sequential Step Elevation Wave + Travelling Energy Beam */
+/* How Booking Works: Sequential Step Elevation Wave + Travelling Energy Beam */
 @keyframes booking-step-wave {
   0%, 100% {
     transform: translate3d(0, 0, 0);
   }
   20% {
-    transform: translate3d(0, -7px, 0);
+    transform: translate3d(0, -6px, 0);
   }
   42% {
     transform: translate3d(0, 0, 0);
@@ -433,7 +326,6 @@ html[data-motion="reduced"] .mascot-dancing * {
 
 .flow-step-card {
   animation: booking-step-wave 6.6s ease-in-out infinite;
-  will-change: transform;
 }
 
 .flow-step-card:hover {
@@ -442,44 +334,9 @@ html[data-motion="reduced"] .mascot-dancing * {
 
 .flow-beam {
   animation: booking-beam-sweep 4.8s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 
-/* (E) About Us Highlights: Calm Alternating Orbital Drift */
-@keyframes about-card-drift {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(6px, -4px, 0);
-  }
-}
-
-@keyframes about-card-drift-alt {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(-6px, 4px, 0);
-  }
-}
-
-.flow-about-item {
-  animation: about-card-drift 5.6s ease-in-out infinite;
-  will-change: transform;
-}
-
-.flow-about-item-alt {
-  animation: about-card-drift-alt 5.6s ease-in-out infinite;
-  will-change: transform;
-}
-
-.flow-about-item:hover,
-.flow-about-item-alt:hover {
-  animation-play-state: paused;
-}
-
-/* (F) FAQ Ambient Accent Divider Sweep */
+/* FAQ Ambient Accent Divider Sweep */
 @keyframes divider-sweep {
   0% {
     transform: translate3d(-100%, 0, 0);
@@ -491,7 +348,6 @@ html[data-motion="reduced"] .mascot-dancing * {
 
 .flow-divider-sweep {
   animation: divider-sweep 6s ease-in-out infinite;
-  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -504,16 +360,8 @@ html[data-motion="reduced"] .mascot-dancing * {
   .mascot-dancing .mascot-stage-shadow,
   .mascot-dancing .mascot-photo-cutout,
   .mascot-dancing .mascot-photo-framed,
-  .loop-flow-track,
   .flow-step-card,
   .flow-beam,
-  .flow-about-item,
-  .flow-about-item-alt,
-  .flow-mascot-float,
-  .flow-hero-spotlight,
-  .flow-hero-drift-main,
-  .flow-hero-drift-second,
-  .flow-hero-drift-panda,
   .flow-divider-sweep {
     animation: none !important;
     will-change: auto;
